@@ -202,9 +202,14 @@ body.gh-hidden .greenhand { width: 52px; }
 /* Home screen: top line and the map of five piles */
 .home-top { display: flex; gap: 10px; align-items: center; font-size: 17px; margin-bottom: 22px; flex-wrap: wrap; }
 .home-line { margin: 0; min-width: 0; overflow-wrap: break-word; }
-.home-map-wrap { width: 100%; max-width: 760px; overflow: hidden; position: relative; }
-.home-map-viewport { width: 760px; height: 440px; transform-origin: top left; }
+.home-board { width: 100%; max-width: 100%; height: max(460px, calc(100vh - 260px)); min-height: 460px; border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; position: relative; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: var(--shadow-sm); }
+.home-board.dragging { cursor: grabbing; }
+.home-board button { cursor: pointer; }
+.home-map-layer { position: absolute; left: 0; top: 0; width: 760px; height: 440px; transform-origin: 0 0; will-change: transform; }
 .home-map { position: relative; width: 760px; height: 440px; }
+.home-controls { position: absolute; right: 12px; bottom: 12px; z-index: 10; display: flex; align-items: center; gap: 2px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; box-shadow: var(--shadow-md); padding: 4px; cursor: default; }
+.home-zoom-btn { height: 32px; min-width: 36px; padding: 0 10px; border: 0; background: transparent; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.home-zoom-btn:hover { background: var(--panel); }
 .home-lines { position: absolute; inset: 0; width: 760px; height: 440px; z-index: 0; }
 .home-mid { position: absolute; left: 285px; top: 178px; width: 190px; height: 84px; background: var(--ink); color: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; border-radius: 14px; box-shadow: var(--shadow-lg); }
 .home-mid-num { font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }

@@ -1,23 +1,118 @@
-// Home screen: top line and the map of five piles. Every pile is a button.
-// Numbers come from the state; no AI is called.
+// Home screen: top line and the map of five piles on a board the owner
+// can move and zoom. Every pile is a button. Numbers come from the
+// state; no AI is called.
 window.HomeScreen = (function () {
   var MAP_W = 760;
   var MAP_H = 440;
-  var viewportEl = null;
+  var MIN_ZOOM = 0.4;
+  var MAX_ZOOM = 2.5;
+  var ZOOM_STEP = 0.2;
+  var KEEP = 80;
+  var DRAG_PX = 5;
+  // The place and zoom live outside render, so a redraw (state change,
+  // coming back to Home, Greenhand show/hide) cannot reset them. Only
+  // the owner's own moves and the buttons change them.
+  var view = { x: 0, y: 0, zoom: 1, centered: false };
+  var boardEl = null;
+  var layerEl = null;
+  var zoomBtn = null;
   var prevPiles = null;
   var prevTotal = null;
 
-  function fitMap() {
-    if (!viewportEl) return;
-    var wrap = viewportEl.parentNode;
-    if (!wrap) return;
-    var avail = wrap.clientWidth;
-    if (!avail) return;
-    var scale = avail < MAP_W ? avail / MAP_W : 1;
-    viewportEl.style.transform = "scale(" + scale + ")";
-    wrap.style.height = Math.round(MAP_H * scale) + "px";
+  function boardSize(board) {
+    var w = board && typeof board.clientWidth === "number" ? board.clientWidth : 0;
+    var h = board && typeof board.clientHeight === "number" ? board.clientHeight : 0;
+    return { w: w, h: h };
   }
-  window.addEventListener("resize", fitMap);
+
+  function clampNum(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function clampZoom(z) {
+    return clampNum(z, MIN_ZOOM, MAX_ZOOM);
+  }
+
+  // At least KEEP pixels of the map stay in view in each direction.
+  function clampView(board) {
+    var s = boardSize(board);
+    if (!s.w || !s.h) return;
+    view.x = clampNum(view.x, KEEP - MAP_W * view.zoom, s.w - KEEP);
+    view.y = clampNum(view.y, KEEP - MAP_H * view.zoom, s.h - KEEP);
+  }
+
+  function apply() {
+    if (layerEl) {
+      layerEl.style.transform =
+        "translate(" + Math.round(view.x) + "px, " + Math.round(view.y) + "px) scale(" + view.zoom + ")";
+    }
+    if (zoomBtn) zoomBtn.textContent = Math.round(view.zoom * 100) + "%";
+  }
+
+  // Dark block centre (the map centre) in the middle of the board.
+  function centerOn(board) {
+    var s = boardSize(board);
+    if (!s.w || !s.h) return false;
+    view.x = s.w / 2 - (MAP_W * view.zoom) / 2;
+    view.y = s.h / 2 - (MAP_H * view.zoom) / 2;
+    clampView(board);
+    apply();
+    return true;
+  }
+
+  function zoomAt(board, px, py, next) {
+    next = clampZoom(next);
+    var mx = (px - view.x) / view.zoom;
+    var my = (py - view.y) / view.zoom;
+    view.zoom = next;
+    view.x = px - mx * next;
+    view.y = py - my * next;
+    clampView(board);
+    apply();
+  }
+
+  function moveBy(board, dx, dy) {
+    view.x += dx;
+    view.y += dy;
+    clampView(board);
+    apply();
+  }
+
+  function posOn(board, e) {
+    var r = board.getBoundingClientRect ? board.getBoundingClientRect() : { left: 0, top: 0 };
+    return { x: (e.clientX || 0) - (r.left || 0), y: (e.clientY || 0) - (r.top || 0) };
+  }
+
+  // Board height: all the height left in the window under the top line,
+  // never less than 460. Width stays 100% in CSS; showing or hiding
+  // Greenhand only changes how much of the board is in view.
+  function sizeBoard(board) {
+    try {
+      var work = board.parentNode;
+      if (!work) return;
+      var r = board.getBoundingClientRect ? board.getBoundingClientRect() : null;
+      var wr = work.getBoundingClientRect ? work.getBoundingClientRect() : null;
+      var pad = 32;
+      try {
+        pad = parseFloat(window.getComputedStyle(work).paddingBottom) || 0;
+      } catch (e) {}
+      var avail = 0;
+      if (r && wr && wr.bottom) avail = wr.bottom - pad - r.top;
+      else if (work.clientHeight) avail = work.clientHeight - (r && wr ? r.top - wr.top : 0) - pad;
+      if (avail >= 460) board.style.height = Math.round(avail) + "px";
+      else board.style.height = "460px";
+    } catch (e) {
+      board.style.height = "460px";
+    }
+  }
+
+  window.addEventListener("resize", function () {
+    if (!boardEl) return;
+    sizeBoard(boardEl);
+    if (!view.centered && centerOn(boardEl)) view.centered = true;
+    clampView(boardEl);
+    apply();
+  });
 
   return {
     render: function (work, state, openJob, opts) {
@@ -68,11 +163,11 @@ window.HomeScreen = (function () {
       top.appendChild(line);
       work.appendChild(top);
 
-      // The map. It is drawn at a fixed 760x440 and scaled to fit
-      // the width the work area has, so narrow windows keep every
-      // pile readable with no sideways scrolling.
-      var wrap = h("div", "home-map-wrap");
-      var viewport = h("div", "home-map-viewport");
+      // The board: one inner layer holds the whole map at real size
+      // (760x440, piles 210x100) and one transform moves and zooms it.
+      // The map is never scaled to the work width.
+      var board = h("div", "home-board");
+      var layer = h("div", "home-map-layer");
       var map = h("div", "home-map");
       map.innerHTML =
         '<svg class="home-lines" aria-hidden="true">' +
@@ -108,7 +203,7 @@ window.HomeScreen = (function () {
           stack.appendChild(b1);
           stack.appendChild(b2);
         }
-        // Step 5: piles arrive in turn on a fresh show only (opts.animate),
+        // Home piles arrive in turn on a fresh show only (opts.animate),
         // never on a state refresh. A pile count that changed flips once.
         var arrive = opts && opts.animate ? " pile-in" : "";
         var btn = h("button", "home-pile " + d.pile + arrive);
@@ -124,11 +219,140 @@ window.HomeScreen = (function () {
         map.appendChild(stack);
       });
 
-      viewport.appendChild(map);
-      wrap.appendChild(viewport);
-      work.appendChild(wrap);
-      viewportEl = viewport;
-      fitMap();
+      // Four buttons in one white pill, bottom right of the board.
+      var controls = h("div", "home-controls");
+      var outBtn = h("button", "home-zoom-btn", "\u2212");
+      outBtn.setAttribute("type", "button");
+      outBtn.setAttribute("aria-label", "Zoom out");
+      outBtn.setAttribute("title", "Zoom out");
+      var resetBtn = h("button", "home-zoom-btn home-zoom-label", "100%");
+      resetBtn.setAttribute("type", "button");
+      resetBtn.setAttribute("aria-label", "Reset zoom");
+      resetBtn.setAttribute("title", "Reset zoom");
+      var inBtn = h("button", "home-zoom-btn", "+");
+      inBtn.setAttribute("type", "button");
+      inBtn.setAttribute("aria-label", "Zoom in");
+      inBtn.setAttribute("title", "Zoom in");
+      var fitBtn = h("button", "home-zoom-btn", "Fit");
+      fitBtn.setAttribute("type", "button");
+      fitBtn.setAttribute("aria-label", "Fit the map");
+      fitBtn.setAttribute("title", "Fit the map");
+      outBtn.addEventListener("click", function () {
+        var sz = boardSize(board);
+        zoomAt(board, sz.w / 2, sz.h / 2, view.zoom - ZOOM_STEP);
+      });
+      resetBtn.addEventListener("click", function () {
+        view.zoom = 1;
+        if (!centerOn(board)) apply();
+      });
+      inBtn.addEventListener("click", function () {
+        var sz = boardSize(board);
+        zoomAt(board, sz.w / 2, sz.h / 2, view.zoom + ZOOM_STEP);
+      });
+      fitBtn.addEventListener("click", function () {
+        var sz = boardSize(board);
+        if (!sz.w || !sz.h) return;
+        view.zoom = clampZoom(Math.min(sz.w / MAP_W, sz.h / MAP_H));
+        view.x = (sz.w - MAP_W * view.zoom) / 2;
+        view.y = (sz.h - MAP_H * view.zoom) / 2;
+        clampView(board);
+        apply();
+      });
+      controls.appendChild(outBtn);
+      controls.appendChild(resetBtn);
+      controls.appendChild(inBtn);
+      controls.appendChild(fitBtn);
+
+      layer.appendChild(map);
+      board.appendChild(layer);
+      board.appendChild(controls);
+      work.appendChild(board);
+      boardEl = board;
+      layerEl = layer;
+      zoomBtn = resetBtn;
+
+      // Dragging: pointer events on the board. A press and release
+      // within 5px still opens the pile; a longer press moves the map
+      // and the pile does not open.
+      var drag = { active: false, id: null, sx: 0, sy: 0, vx: 0, vy: 0, moved: false, suppress: false };
+      function onMove(e) {
+        if (!drag.active) return;
+        if (e.pointerId != null && drag.id != null && e.pointerId !== drag.id) return;
+        var dx = (e.clientX || 0) - drag.sx;
+        var dy = (e.clientY || 0) - drag.sy;
+        var dist = Math.hypot ? Math.hypot(dx, dy) : Math.abs(dx) + Math.abs(dy);
+        if (!drag.moved && dist > DRAG_PX) {
+          drag.moved = true;
+          board.classList.add("dragging");
+        }
+        if (drag.moved) {
+          view.x = drag.vx + dx;
+          view.y = drag.vy + dy;
+          clampView(board);
+          apply();
+        }
+      }
+      function onUp(e) {
+        if (!drag.active) return;
+        if (e.pointerId != null && drag.id != null && e.pointerId !== drag.id) return;
+        drag.active = false;
+        board.classList.remove("dragging");
+        if (drag.moved) drag.suppress = true;
+        if (window.removeEventListener) {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+        }
+      }
+      board.addEventListener("pointerdown", function (e) {
+        if (e.button != null && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest(".home-controls")) return;
+        drag.active = true;
+        drag.id = e.pointerId != null ? e.pointerId : null;
+        drag.sx = e.clientX || 0;
+        drag.sy = e.clientY || 0;
+        drag.vx = view.x;
+        drag.vy = view.y;
+        drag.moved = false;
+        if (window.addEventListener) {
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onUp);
+        }
+      });
+      // A drag that ends on a pile must not open it: swallow the click
+      // that follows the release, in the capture phase before the pile.
+      board.addEventListener("click", function (e) {
+        if (!drag.suppress) return;
+        drag.suppress = false;
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.preventDefault) e.preventDefault();
+      }, true);
+
+      // Wheel: scrolling moves the map; Ctrl/Command (a trackpad pinch
+      // reports the same) zooms around the pointer. The page behind
+      // does not scroll while the pointer is over the board.
+      board.addEventListener("wheel", function (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          if (!e.deltaY) return;
+          var f = Math.exp(-e.deltaY * 0.001);
+          f = clampNum(f, 0.7, 1.4);
+          var p = posOn(board, e);
+          zoomAt(board, p.x, p.y, view.zoom * f);
+        } else {
+          moveBy(board, -(e.deltaX || 0), -(e.deltaY || 0));
+        }
+      }, { passive: false });
+
+      sizeBoard(board);
+      if (!view.centered) {
+        if (centerOn(board)) view.centered = true;
+        else apply();
+      } else {
+        clampView(board);
+        apply();
+      }
       prevPiles = {};
       defs.forEach(function (d) { prevPiles[d.key] = piles[d.key] || 0; });
       prevTotal = total;
