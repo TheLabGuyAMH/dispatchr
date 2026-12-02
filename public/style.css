@@ -75,6 +75,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .btn { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid transparent; }
 .btn-small { height: 34px; font-size: 13px; }
 .btn-dark { background: var(--ink); color: var(--paper); }
+.btn-green { background: var(--hand); color: var(--paper); }
 .btn-outline { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); }
 .btn-light { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
@@ -148,10 +149,25 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .truck-open { width: 200px; flex: none; border: 1px dashed var(--rule); border-radius: 4px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .truck-open-text { font-size: 13px; }
 /* Questions screen */
-.q-list { display: flex; flex-direction: column; gap: 14px; }
-.q-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
-.q-kind { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
-.q-line { font-size: 14px; margin: 6px 0; }
-.q-question { font-size: 15px; font-weight: 600; margin: 10px 0 0; }
-.q-quotes { margin: 8px 0; }
-.q-empty { color: var(--ink-2); }
+.q-count { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 12px; }
+.q-tickets-wrap { max-width: 880px; margin-bottom: 18px; }
+.q-tickets { display: flex; gap: 14px; align-items: stretch; }
+.q-ticket { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.q-ticket .jp-quote { margin: 8px 0 0; }
+.q-link { flex: none; width: 90px; align-self: center; border-top: 2px dashed var(--hand); position: relative; display: flex; justify-content: center; }
+.q-pill { background: var(--hand-soft); color: var(--hand); border: 2px solid var(--hand); font-size: 15px; font-weight: 700; border-radius: 999px; padding: 4px 14px; white-space: nowrap; position: relative; top: 0; }
+.q-link .q-pill { margin-top: -14px; }
+.q-bracket { border-top: 2px dashed var(--hand); border-left: 2px dashed var(--hand); border-right: 2px dashed var(--hand); display: flex; justify-content: center; padding-top: 0; margin-bottom: 14px; }
+.q-bracket .q-pill { margin-top: -14px; }
+.q-ask { display: flex; gap: 12px; align-items: flex-start; max-width: 880px; }
+.q-hand { flex: none; margin-top: 2px; }
+.q-ask-col { flex: 1; min-width: 0; }
+.q-askline { font-size: 15px; margin: 0 0 6px; }
+.q-question { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+.q-yesline { font-size: 15px; color: var(--ink-2); margin: 0 0 18px; }
+.q-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.q-nav { display: flex; gap: 10px; }
+.q-after-title { font-size: 20px; font-weight: 700; margin: 0 0 12px; }
+.q-joined { max-width: 620px; padding: 10px 12px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 2px; }
+.q-bold { font-weight: 700; }
+.q-moved { font-size: 15px; margin: 0 0 18px; padding-left: 22px; }

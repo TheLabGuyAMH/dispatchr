@@ -16,7 +16,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/style.css` — all the styles in one file, kit colours as named variables.
 - `public/app.js` — the frame: 3 second refresh, rail switching, Questions count (no answer), job panel open/close, Escape key.
 - `public/screens/home.js` — Home screen: title only for now.
-- `public/screens/questions.js` — Questions screen: plain list (kind, names, quotes, who to ask, question).
+- `public/screens/questions.js` — Questions screen: one open question at a time (tickets, dashed line/bracket and pill, ask line, what a yes does, answer buttons, after yes/no, undo, empty state).
 - `public/screens/trucks.js` — Trucks screen: per-truck rows, tickets with stop numbers, urgency edged, tags, Open slots, click opens job panel.
 - `public/screens/trucks.js` — Trucks screen: title only for now.
 - `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up.
@@ -95,5 +95,11 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 7: `whatMoved` and the New marks live in server memory for the latest answer/undo (compared immediately before and after the mutation); reads, settings, link and clear refresh the plan but keep the latest answer's whatMoved. Clear also resets whatMoved and New. "Moved to <pile>." is used when a waiting job changes between Urgent and Not today; truck gain/move/loss use the three spec sentences. "Need your answer" counts questions with `answer` null, so "not-sure" is not counted (as for the rail badge).
 - Piece 7: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen, tried with `NO_AI=1 PORT=3998 DATA_DIR=data-check`), so the plan was verified with `node checks.js` (11 pass) and direct `plan.js` probes, not by starting the server.
 - Piece 8: trucks screen does not change the server. Tags come from state.plan plus messages (join count, hazard tag, isNew). Truck header shows stopsPerTruck (capacity) as "N stops". Empty slots show stop number plus "Open" in a dashed box, matching the occupied ticket layout. Click opens the first message of the job via the existing job panel.
+- Piece 9: the dashed green line between two tickets and the bracket over three or four tickets both hold together with flexbox (a fixed 90px link box and a full-width bracket row), so the pill-above fallback was not needed and the empty state was not stepped down.
+- Piece 9: pill words follow the question kind ("Same job?" / "Same cause?") while the connector follows ticket count (2: line between, 3+: bracket over), because the stored data has a 2-ticket same-cause question.
+- Piece 9: "Question N of M" counts every saved question, so the after-answer screens keep the same number (mock 3-after-yes still shows Question 1 of 6); Back is shown only when not first and Next question only when not last, as in mocks 2 and 7.
+- Piece 9: "not-sure" has no after screen (the section defines only after yes/no), so it goes straight to the next open question; "what a yes will do" is worked out in the browser by merging this question's plan jobs, dealing all jobs again in urgency then arrival order and comparing placements.
+- Piece 9: questions.js is 372 lines (over the 200 aim), kept as a single served file so no new file or route was needed.
+- Piece 9: verified with `node --check`, `node checks.js` (all pass) and throwaway DOM-stub probes over the real stored state (asking, after-yes, empty paths); the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
 
 ## Not done
