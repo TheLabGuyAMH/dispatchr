@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" type="image/svg+xml" href="/greenhand.svg">
+<link rel="icon" type="image/svg+xml" href="/dispatchr.svg">
 </head>
 <body>
 <header class="topbar">
-<img class="gh-img-top" src="/greenhand.svg" alt="">
+<img class="gh-img-top" src="/dispatchr.svg" alt="">
 <span class="brand">Dispatchr</span>
 <span class="vrule" aria-hidden="true"></span>
 <span class="shop" id="shopName">Baywater Plumbing &amp; AC</span>
@@ -20,10 +20,12 @@
 </header>
 <div class="body-row">
 <nav class="rail" aria-label="Screens">
+<div class="rail-card">
 <button class="rail-item" data-screen="home">Home</button>
 <button class="rail-item" data-screen="questions">Questions<span class="pill" id="qCount" hidden></span></button>
 <button class="rail-item" data-screen="trucks">Trucks</button>
 <button class="rail-item" data-screen="messages">Messages</button>
+</div>
 </nav>
 <main class="work" id="work"></main>
 <aside class="greenhand" id="greenhandAside" aria-label="Greenhand">
@@ -33,7 +35,7 @@
 </div>
 <div class="gh-head-text">
 <div class="gh-title">Greenhand</div>
-<div class="gh-sub" id="ghSub"><span id="ghSubText">Answers about today's messages and jobs only</span><span class="gh-dots" id="ghDots" hidden><i></i><i></i><i></i></span></div>
+<div class="gh-sub" id="ghSub" hidden><span id="ghSubText"></span><span class="gh-dots" id="ghDots" hidden><i></i><i></i><i></i></span></div>
 </div>
 <button class="gh-icon-btn" id="hideGh" type="button" title="Hide Greenhand" aria-label="Hide Greenhand"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>

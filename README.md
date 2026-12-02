@@ -34,4 +34,12 @@ The `kit/` folder holds the owner's written instructions and design pictures tha
 
 ## How this was built
 
-To be written by the owner.
+Every line of this app's code was written by Meta's Muse Ember model (muse-ember-1.0) working in Muse Code, on December 2, 2026, during the Muse Ember Hackathon.
+
+- Ember built the app in 20 pieces, one piece per session. Each session was fresh and ran by itself from one written request. A script that is not part of this repository started each session and tested the app between pieces.
+- That script was started twice by mistake, so two Ember sessions overlapped for about three minutes. Piece 2 was built by two Ember sessions and piece 3 was worked on by two at once, which is why some pieces have more than one commit. Every one of those sessions was Ember.
+- Ember worked from a written brief, design pictures and one written request per piece. The owner prepared those with a different AI model (Claude). They are in the kit folder as their own commits, which say they were not written by Ember. The kit is written instructions and pictures. It includes the colour values, the fixed safety wording, the names of the server's addresses, and the shapes and measurements of the two picture files (Greenhand and the Dispatchr mark). The script that ran the build was also written with Claude.
+- Pieces 12 to 20, and the commits named "Review round 3" and later, came after the owner looked at the app himself and asked for changes. Claude wrote his requests down in plain words, in kit/6-owner-changes.md, kit/7-second-look.md and kit/8-third-look.md, and Ember wrote all of the code, including both picture files. For the look, the Greenhand character and the movement, Ember read the written advice of a published design skill called frontend-design. It was told not to open that skill's example files and to copy no code.
+- A second, different AI model (GPT-6.2 Sol, in Codex) reviewed and tested the app after piece 11. It was told to write no code and to change no file. Its written reports went to Ember, and Ember wrote every fix. Claude also checked the app in a browser under the same rule, and what it found went to Ember in writing. The commits named "Review round" are Ember's fixes and changes from those written reports.
+- Before the owner knew that only Muse Ember may write the code, he built an earlier app for the same idea with other AI models. None of that code is in this repository. That app's calls to the Muse Ember API used the same hackathon credit.
+- The record of each Ember session is kept outside this repository and is turned in with the entry.

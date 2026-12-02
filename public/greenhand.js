@@ -15,7 +15,7 @@ window.Greenhand = (function () {
   // Greenhand the picture (section L): one still image. Working
   // (words, three dots, picture rising and falling) shows only while
   // a call to the model is really in flight, fed by GET /working.
-  var NORMAL_LINE = "Answers about today's messages and jobs only";
+  var NORMAL_LINE = "";
   var WORK_LABELS = {
     read: "Reading a new message...",
     link: "Looking for messages that belong together...",
@@ -59,8 +59,10 @@ window.Greenhand = (function () {
   function paint() {
     var c = document.getElementById("ghChar");
     if (c) c.classList.toggle("gh-working", working);
+    var sub = document.getElementById("ghSub");
+    if (sub) sub.hidden = !working;
     var s = document.getElementById("ghSubText");
-    if (s) s.textContent = working ? workingLabel : NORMAL_LINE;
+    if (s) s.textContent = working ? workingLabel : "";
     var d = document.getElementById("ghDots");
     if (d) d.hidden = !working;
   }

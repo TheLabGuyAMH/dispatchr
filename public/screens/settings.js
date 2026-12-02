@@ -129,7 +129,6 @@ window.SettingsPanel = (function () {
     panel.appendChild(textField("Shop name", "shopName", settings.shopName || "Baywater Plumbing & AC"));
     panel.appendChild(numberField("Trucks today", "trucks", settings.trucks, 1, 8));
     panel.appendChild(numberField("Stops per truck", "stopsPerTruck", settings.stopsPerTruck, 1, 6));
-    panel.appendChild(numberField("Daily limit for AI use, in dollars", "dailyLimit", settings.dailyLimit, 0, "", "0.05"));
 
     var sampleBtn = h("button", "btn btn-light set-btn", "Load the sample morning");
     panel.appendChild(sampleBtn);
@@ -182,14 +181,46 @@ window.SettingsPanel = (function () {
     }
     sampleBtn.addEventListener("click", loadSample);
 
-    var clearBtn = h("button", "btn btn-light set-btn", "Clear everything");
-    clearBtn.addEventListener("click", function () {
-      if (!window.confirm("Clear all messages and answers?")) return;
-      fetch("/clear", { method: "POST" })
-        .then(function () { refresh(); })
-        .catch(function () {});
-    });
-    panel.appendChild(clearBtn);
+    var clearWrap = h("div", "set-clear");
+    panel.appendChild(clearWrap);
+    var clearBtn = null;
+    function showClearButton(noteText) {
+      clearWrap.innerHTML = "";
+      clearBtn = h("button", "btn btn-light set-btn", "Clear everything");
+      clearBtn.setAttribute("type", "button");
+      clearBtn.addEventListener("click", showConfirm);
+      clearWrap.appendChild(clearBtn);
+      if (noteText) clearWrap.appendChild(h("p", "set-note", noteText));
+    }
+    function showConfirm() {
+      clearWrap.innerHTML = "";
+      var q = h("p", "set-question", "Clear all messages and answers?");
+      var row = h("div", "set-row");
+      var yesBtn = h("button", "btn btn-dark", "Yes, clear everything");
+      yesBtn.setAttribute("type", "button");
+      yesBtn.className += " set-row-btn";
+      var cancelBtn = h("button", "btn btn-light", "Cancel");
+      cancelBtn.setAttribute("type", "button");
+      cancelBtn.className += " set-row-btn";
+      row.appendChild(yesBtn);
+      row.appendChild(cancelBtn);
+      clearWrap.appendChild(q);
+      clearWrap.appendChild(row);
+      cancelBtn.addEventListener("click", function () { showClearButton(""); });
+      yesBtn.addEventListener("click", function () {
+        yesBtn.disabled = true;
+        cancelBtn.disabled = true;
+        fetch("/clear", { method: "POST" })
+          .then(function (resp) { if (!resp.ok) throw new Error("failed"); return resp.text(); })
+          .then(function () {
+            if (window.HomeScreen && window.HomeScreen.resetClosed) window.HomeScreen.resetClosed();
+            showClearButton("Cleared.");
+            refresh();
+          })
+          .catch(function () { showClearButton("Could not clear."); });
+      });
+    }
+    showClearButton("");
 
     var linkBtn = h("button", "btn btn-light set-btn", "Look for links again");
     var linkStatus = h("p", "set-note", "Asks the model to look over the jobs again.");
@@ -218,10 +249,7 @@ window.SettingsPanel = (function () {
     inq.href = "/inquiry";
     inq.target = "_blank";
     inq.rel = "noreferrer";
-    var usage = h("a", "", "Record of AI use");
-    usage.href = "/usage";
     links.appendChild(inq);
-    links.appendChild(usage);
     panel.appendChild(links);
 
     var dim = h("div", "settings-dim");

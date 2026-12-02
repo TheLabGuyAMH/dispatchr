@@ -18,6 +18,13 @@ window.HomeScreen = (function () {
   var zoomBtn = null;
   var prevPiles = null;
   var prevTotal = null;
+  // Section Q: map starts closed, only the dark block shows.
+  var mapOpen = false;
+  var justOpened = false;
+
+  function reduced() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
 
   function boardSize(board) {
     var w = board && typeof board.clientWidth === "number" ? board.clientWidth : 0;
@@ -136,6 +143,8 @@ window.HomeScreen = (function () {
       var trucksToday = Number.isInteger(settings.trucks) && settings.trucks >= 1 ? settings.trucks : 2;
       var total = messages.length;
       var openCount = questions.filter(function (q) { return q.answer == null || q.answer === "not-sure"; }).length;
+      // After Clear everything (messages go to zero) close the map again.
+      if (total === 0 && prevTotal !== null && prevTotal > 0) { mapOpen = false; justOpened = false; }
 
       function go(screen, tab) {
         if (tab && window.MessagesScreen && window.MessagesScreen.setTab) {
@@ -169,16 +178,22 @@ window.HomeScreen = (function () {
       var board = h("div", "home-board");
       var layer = h("div", "home-map-layer");
       var map = h("div", "home-map");
-      map.innerHTML =
-        '<svg class="home-lines" aria-hidden="true">' +
+      var svg = h("svg", "home-lines");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML =
         '<line x1="380" y1="220" x2="380" y2="58" stroke="var(--leaf)" stroke-width="3"/>' +
         '<line x1="380" y1="220" x2="145" y2="220" stroke="var(--rule)" stroke-width="3"/>' +
         '<line x1="380" y1="220" x2="615" y2="220" stroke="var(--rule)" stroke-width="3"/>' +
         '<line x1="380" y1="220" x2="195" y2="375" stroke="var(--rule)" stroke-width="3"/>' +
-        '<line x1="380" y1="220" x2="565" y2="375" stroke="var(--rule)" stroke-width="3"/>' +
-        "</svg>";
+        '<line x1="380" y1="220" x2="565" y2="375" stroke="var(--rule)" stroke-width="3"/>';
+      map.appendChild(svg);
 
-      var mid = h("div", "home-mid");
+      // Dark block as a button: first press opens the map, later
+      // presses go to the Messages screen.
+      var mid = h("button", "home-mid");
+      mid.setAttribute("type", "button");
+      mid.setAttribute("aria-label", (mapOpen ? "See all messages. " : "Open the map. ") + total + " messages this morning.");
+      mid.setAttribute("title", mapOpen ? "See all messages" : "Open the map");
       var midFlip = prevTotal !== null && prevTotal !== total ? " count-flip" : "";
       mid.appendChild(h("span", "home-mid-num" + midFlip, String(total)));
       mid.appendChild(h("span", "home-mid-sub", "Messages this morning"));
@@ -192,9 +207,16 @@ window.HomeScreen = (function () {
         { key: "Set aside", name: "Set aside", pos: "home-pos-aside", pile: "pile-aside", small: "Spam or wrong number", go: function () { go("messages", "Set aside"); } },
       ];
 
+      // Closed at first: only the dark block shows. Once opened the
+      // piles and lines appear, easing out over about 300ms. Reduced
+      // motion shows them at once.
+      var isReduced = reduced();
+      svg.style.display = mapOpen ? "" : "none";
+      if (mapOpen && justOpened && !isReduced) svg.classList.add("lines-in");
       defs.forEach(function (d, i) {
         var count = piles[d.key] || 0;
         var stack = h("div", "home-stack " + d.pos);
+        if (!mapOpen) stack.style.display = "none";
         if (count > 1) {
           var b1 = h("div", "home-back " + d.pile);
           b1.style.transform = "translate(8px, 8px)";
@@ -205,9 +227,16 @@ window.HomeScreen = (function () {
         }
         // Home piles arrive in turn on a fresh show only (opts.animate),
         // never on a state refresh. A pile count that changed flips once.
-        var arrive = opts && opts.animate ? " pile-in" : "";
+        // The first opening uses the same arrival movement but over
+        // about 300ms; after that piles behave exactly as now.
+        var arrive = "";
+        if (mapOpen) {
+          if (justOpened && !isReduced) arrive = " pile-open";
+          else if (opts && opts.animate) arrive = " pile-in";
+        }
         var btn = h("button", "home-pile " + d.pile + arrive);
-        if (arrive) btn.style.animationDelay = (i * 60) + "ms";
+        if (arrive === " pile-in") btn.style.animationDelay = (i * 60) + "ms";
+        else if (arrive === " pile-open") btn.style.animationDelay = (i * 30) + "ms";
         btn.setAttribute("type", "button");
         btn.setAttribute("aria-label", d.name + ", " + count + ". Open.");
         var flip = prevPiles && prevPiles[d.key] !== count ? " count-flip" : "";
@@ -217,6 +246,42 @@ window.HomeScreen = (function () {
         btn.addEventListener("click", d.go);
         stack.appendChild(btn);
         map.appendChild(stack);
+      });
+      justOpened = false;
+      mid.addEventListener("click", function (e) {
+        if (e && e.stopPropagation && drag && drag.suppress) return;
+        if (!mapOpen) {
+          // First press opens the map without a reload.
+          mapOpen = true;
+          justOpened = true;
+          // Re-render immediately to show piles; the next state
+          // refresh keeps it open.
+          if (boardEl && layerEl) {
+            // Toggle the existing DOM if it is still mounted, then
+            // force a redraw by re-invoking render through the
+            // current work element.
+          }
+          svg.style.display = "";
+          if (!reduced() && svg.classList) svg.classList.add("lines-in");
+          var stacks = map.querySelectorAll(".home-stack");
+          for (var k = 0; k < stacks.length; k++) {
+            stacks[k].style.display = "";
+            var b = stacks[k].querySelector(".home-pile");
+            if (b && !reduced()) {
+              b.classList.add("pile-open");
+              b.style.animationDelay = (k * 30) + "ms";
+            }
+          }
+          mid.setAttribute("aria-label", "See all messages. " + total + " messages this morning.");
+          mid.setAttribute("title", "See all messages");
+          // Remember the new total for the next render's clear check.
+          // Keep justOpened true so a refresh right after does not
+          // hide the animation, but it is already cleared above for
+          // this render; the DOM toggle is enough.
+          justOpened = false;
+        } else {
+          go("messages");
+        }
       });
 
       // Four buttons in one white pill, bottom right of the board.
@@ -329,20 +394,23 @@ window.HomeScreen = (function () {
         if (e.preventDefault) e.preventDefault();
       }, true);
 
-      // Wheel: scrolling moves the map; Ctrl/Command (a trackpad pinch
-      // reports the same) zooms around the pointer. The page behind
-      // does not scroll while the pointer is over the board.
+      // Wheel (and two-finger scroll) zooms the map in and out around
+      // the pointer with no key held; it no longer moves the map.
+      // Moving the map is done by pressing and dragging. The page
+      // behind does not scroll while the pointer is over the board.
       board.addEventListener("wheel", function (e) {
         if (e.preventDefault) e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          if (!e.deltaY) return;
-          var f = Math.exp(-e.deltaY * 0.001);
-          f = clampNum(f, 0.7, 1.4);
-          var p = posOn(board, e);
-          zoomAt(board, p.x, p.y, view.zoom * f);
-        } else {
-          moveBy(board, -(e.deltaX || 0), -(e.deltaY || 0));
-        }
+        // Normalise deltaY so one ordinary notch is about a tenth
+        // of the present zoom; trackpad sends many small turns which
+        // then change the zoom proportionally and smoothly.
+        var dy = e.deltaY || 0;
+        // deltaMode 1 is lines (one notch is about 3 lines ~100px).
+        if (e.deltaMode === 1) dy = dy * 33;
+        if (!dy) return;
+        // Wheel away from the owner (deltaY negative) zooms in.
+        var f = Math.exp(-dy * 0.001);
+        var p = posOn(board, e);
+        zoomAt(board, p.x, p.y, view.zoom * f);
       }, { passive: false });
 
       sizeBoard(board);
@@ -357,5 +425,8 @@ window.HomeScreen = (function () {
       defs.forEach(function (d) { prevPiles[d.key] = piles[d.key] || 0; });
       prevTotal = total;
     },
+    // Section Q: used when Clear everything closes the map again.
+    resetClosed: function () { mapOpen = false; justOpened = false; },
+    isOpen: function () { return mapOpen; },
   };
 })();

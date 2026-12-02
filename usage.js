@@ -38,7 +38,7 @@ function pageHtml(totals, today, dailyLimit, entries) {
   return (
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    "<title>Record of AI use</title>\n<style>" +
+    "<title>Record of AI use</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/dispatchr.svg\">\n<style>" +
     ":root{--forest:#0f2a1f;--on-forest-2:#b9c9c0;--leaf:#2fa568;--deep-leaf:#1b6b45;--hand:#1f7a4d;--board:#f3efe6;--board-edge:#e0d9cb;--board-panel:#faf7f0;--gh-box:#e8f4ec;--paper:#ffffff;--panel:var(--board-panel);--ink:#16202a;--ink-2:#3e4c59;--rule:var(--board-edge);--rule-strong:#aeb9c2;--hand-soft:var(--gh-box);--shadow-sm:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.06);--shadow-md:0 2px 4px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);--shadow-lg:0 4px 8px rgba(0,0,0,.06),0 16px 40px rgba(0,0,0,.06)}" +
     "body{font-family:Archivo,system-ui,-apple-system,sans-serif;background:var(--board);color:var(--ink);margin:0;padding:0;font-size:15px;line-height:1.45}" +
     ".band{background:var(--forest)}" +

@@ -273,6 +273,8 @@ const server = http.createServer((req, res) => {
     handleUsage(res);
   } else if (req.method === "GET" && url.pathname === "/greenhand.svg") {
     sendFile(res, path.join(PUBLIC, "greenhand.svg"), "image/svg+xml");
+  } else if (req.method === "GET" && url.pathname === "/dispatchr.svg") {
+    sendFile(res, path.join(PUBLIC, "dispatchr.svg"), "image/svg+xml");
   } else if (req.method === "GET" && url.pathname === "/inquiry.js") {
     sendFile(res, path.join(PUBLIC, "inquiry.js"), "text/javascript");
   } else if (req.method === "GET" && url.pathname === "/style.css") {

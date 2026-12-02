@@ -159,6 +159,18 @@ Map of the project. One line per file, one line per server address, run commands
 - 1. fixed — Home middle label capitalised to "Messages this morning" (single instance, no screen-reader or check copy).
 - 2. fixed — README "What is real" bullets capitalised to "The sample messages" and "Typed questions", no other word changed.
 
+## Review round 4
+
+- 1. fixed — Settings Clear everything now uses an in-place question with Yes/Cancel buttons, no browser boxes.
+- 2. fixed — Daily limit field and Record of AI use link removed from Settings; server limit stays in force.
+- 3. fixed — Greenhand header second line removed; name centred, working words/dots only while a call is in flight.
+- 4. fixed — Wheel and two-finger scroll now zoom the board in/out around the pointer with no pan; drag still moves.
+- 5. fixed — Home starts with only the dark block; first press opens the five piles and lines with a 300ms ease, next press goes to Messages; stays open through redraws/returns, closes on Clear everything.
+- 6. fixed — New `public/dispatchr.svg` (exact shapes) in the top bar and as the tab icon on the app, inquiry and usage pages; Greenhand stays elsewhere.
+- 7. fixed — Left menu and hidden strip are now small forest cards (176/56 wide) on the board colour, not full-height forest columns.
+- 8. fixed — README “How this was built” paragraph and seven points replaced exactly as in kit/8-third-look.md §W.
+- 9. fixed — 1366 and 874 widths: no sideways scroll, top bar, left card, board and Greenhand panel do not overlap, Home opens with only the dark block.
+
 ## Not done
 
 - Nothing outstanding. Every fixed address, screen, code check and rule in kit/1-rules.md and kit/2-how-it-works.md is present in the app. The only known caveat is process, not app behaviour: the live-server check could not be run in this sandbox (listen blocked), so the final page was verified by rendering it against the stored log instead of opening it in a browser.
