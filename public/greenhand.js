@@ -12,8 +12,9 @@ window.Greenhand = (function () {
   var KEY = "dispatchr.ghHidden";
   var hidden = false;
   var pending = 0;
-  // Greenhand the character (section F): Resting, Noticed, Working.
-  // Working is fed by the server's in-flight record through setWorking.
+  // Greenhand the picture (section L): one still image. Working
+  // (words, three dots, picture rising and falling) shows only while
+  // a call to the model is really in flight, fed by GET /working.
   var NORMAL_LINE = "Answers about today's messages and jobs only";
   var WORK_LABELS = {
     read: "Reading a new message...",
@@ -21,11 +22,7 @@ window.Greenhand = (function () {
     ask: "Looking that up...",
   };
   var working = false;
-  var workingSince = 0;
-  var workingTimer = null;
   var workingLabel = NORMAL_LINE;
-  var didNotice = false;
-  var noticeTimer = null;
 
   function h(tag, cls, text) {
     var el = document.createElement(tag);
@@ -35,13 +32,11 @@ window.Greenhand = (function () {
   }
 
   function hand16() {
-    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    s.setAttribute("class", "gh-hand");
-    s.setAttribute("aria-hidden", "true");
-    var u = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    u.setAttribute("href", "#greenhand");
-    s.appendChild(u);
-    return s;
+    var img = document.createElement("img");
+    img.setAttribute("class", "gh-hand");
+    img.setAttribute("src", "/greenhand.svg");
+    img.setAttribute("alt", "");
+    return img;
   }
 
   function scrollEnd() {
@@ -63,51 +58,27 @@ window.Greenhand = (function () {
 
   function paint() {
     var c = document.getElementById("ghChar");
-    if (c) {
-      c.classList.toggle("gh-working", working);
-      c.classList.toggle("gh-noticed", !working && didNotice);
-    }
-    var s = document.getElementById("ghSub");
+    if (c) c.classList.toggle("gh-working", working);
+    var s = document.getElementById("ghSubText");
     if (s) s.textContent = working ? workingLabel : NORMAL_LINE;
+    var d = document.getElementById("ghDots");
+    if (d) d.hidden = !working;
   }
 
-  // Working shows only while a call to the model is really in flight, and
-  // stays at least about one second so it does not flash (section F).
+  // Working shows only while a call to the model is really in flight
+  // (section L): the words, the three dots, and the picture rising
+  // and falling. Nothing else. No call, nothing shows.
   function setWorking(calls) {
     calls = Array.isArray(calls) ? calls : [];
     if (calls.length) {
-      if (workingTimer) { clearTimeout(workingTimer); workingTimer = null; }
-      if (!working) { working = true; workingSince = Date.now(); }
+      working = true;
       workingLabel = WORK_LABELS[calls[0].purpose] || "Working...";
       paint();
       return;
     }
     if (!working) return;
-    var wait = 1000 - (Date.now() - workingSince);
-    if (wait > 0) {
-      if (workingTimer) clearTimeout(workingTimer);
-      workingTimer = setTimeout(function () {
-        workingTimer = null;
-        working = false;
-        paint();
-      }, wait);
-      return;
-    }
     working = false;
     paint();
-  }
-
-  // Noticed: one short wave, once, then Resting (section F).
-  function notice() {
-    if (working) return;
-    if (noticeTimer) clearTimeout(noticeTimer);
-    didNotice = true;
-    paint();
-    noticeTimer = setTimeout(function () {
-      noticeTimer = null;
-      didNotice = false;
-      paint();
-    }, 1200);
   }
 
   function setHidden(v, save) {
@@ -180,7 +151,6 @@ window.Greenhand = (function () {
     record.appendChild(entry);
     bump();
     scrollEnd();
-    notice();
   }
 
   function owner(text) {
@@ -334,7 +304,6 @@ window.Greenhand = (function () {
     record.appendChild(entry);
     bump();
     scrollEnd();
-    notice();
   }
 
   function sendAsk() {

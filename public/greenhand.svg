@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<rect x="16" y="37" width="12" height="30" rx="6" fill="#2fa568" transform="rotate(-35 22 52)"/>
+<rect x="26" y="16" width="11" height="34" rx="5.5" fill="#2fa568"/>
+<rect x="38.5" y="9" width="11" height="41" rx="5.5" fill="#2fa568"/>
+<rect x="51" y="12" width="11" height="38" rx="5.5" fill="#2fa568"/>
+<rect x="63.5" y="22" width="11" height="28" rx="5.5" fill="#2fa568"/>
+<rect x="26" y="38" width="48.5" height="44" rx="12" fill="#2fa568"/>
+<rect x="23" y="78" width="54.5" height="17" rx="6" fill="#1b6b45"/>
+<line x1="29" y1="84" x2="71.5" y2="84" stroke="#2fa568" stroke-width="2"/>
+<line x1="29" y1="89" x2="71.5" y2="89" stroke="#2fa568" stroke-width="2"/>
+<circle cx="40" cy="58" r="8" fill="#ffffff"/>
+<circle cx="41.5" cy="59" r="4" fill="#0f2a1f"/>
+<circle cx="40" cy="57.5" r="1.2" fill="#ffffff"/>
+<circle cx="60.5" cy="58" r="8" fill="#ffffff"/>
+<circle cx="62" cy="59" r="4" fill="#0f2a1f"/>
+<circle cx="60.5" cy="57.5" r="1.2" fill="#ffffff"/>
+</svg>

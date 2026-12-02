@@ -33,8 +33,19 @@ button { font: inherit; cursor: pointer; }
 a { cursor: pointer; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.hand-22 { width: 22px; height: 22px; color: var(--hand); }
-.hand-28 { width: 28px; height: 28px; color: var(--hand); }
+.gh-img-top { width: 30px; height: 30px; display: block; flex: none; }
+.gh-img-home { width: 44px; height: 44px; display: block; flex: none; }
+.gh-img-strip { width: 36px; height: 36px; display: block; }
+.gh-img-q { width: 28px; height: 28px; display: block; }
+.gh-img-head { width: 56px; height: 56px; display: block; }
+.gh-head-circle { width: 68px; height: 68px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.gh-dots { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.gh-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-2); opacity: 1; animation: gh-dot 1.4s ease-in-out infinite; }
+.gh-dots i:nth-child(2) { animation-delay: 0.2s; }
+.gh-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes gh-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.gh-char.gh-working .gh-img-head { animation: gh-bob 1.8s ease-in-out infinite; }
+@keyframes gh-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .topbar { height: 52px; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 1px 3px rgba(22, 32, 42, 0.06); display: flex; align-items: center; gap: 10px; padding: 0 16px; flex: none; }
 .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .vrule { width: 1px; height: 22px; background: var(--rule); }
@@ -44,11 +55,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .settings-link { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; border-radius: 6px; padding: 6px 8px; }
 .settings-link:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
 .body-row { flex: 1; display: flex; min-height: 0; }
-.rail { width: 200px; background: var(--rail-bg); border-right: 1px solid var(--rule); flex: none; padding-top: 6px; }
-.rail-item { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 20px); margin: 6px 10px; height: 44px; padding: 0 12px; font-size: 16px; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-radius: 9px; text-align: left; }
+.rail { width: 200px; min-width: 176px; background: var(--rail-bg); border-right: 1px solid var(--rule); flex: none; padding-top: 6px; }
+.rail-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 20px); margin: 6px 10px; height: 44px; padding: 0 12px; font-size: 16px; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-radius: 9px; text-align: left; }
 .rail-item.active { background: var(--ink); color: var(--paper); box-shadow: var(--shadow-sm); }
 .rail-item:hover:not(.active) { background: var(--panel); }
-.pill { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--hand); color: var(--paper); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.pill { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--hand); color: var(--paper); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .rail-item.active .pill { background: var(--paper); color: var(--ink); }
 .work { flex: 1; background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 260px); padding: 28px 28px 32px; overflow: auto; min-width: 0; }
 .page-title { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
@@ -231,7 +242,7 @@ body.gh-hidden .greenhand { width: 52px; }
 .gh-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .gh-record { flex: 1; overflow: auto; padding: 14px; min-height: 0; }
 .gh-entry { display: flex; gap: 8px; margin-bottom: 14px; }
-.gh-hand { width: 16px; height: 16px; color: var(--hand); flex: none; margin-top: 3px; }
+.gh-hand { width: 20px; height: 20px; display: block; flex: none; margin-top: 3px; }
 .gh-line-col { flex: 1; min-width: 0; }
 .gh-line { font-size: 15px; margin: 0 0 4px; }
 .gh-owner { display: flex; justify-content: flex-end; margin-bottom: 14px; }
@@ -248,14 +259,14 @@ body.gh-hidden .greenhand { width: 52px; }
 .shop { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .pile-need { background: var(--hand-soft); border: 2px solid var(--hand); }
 @media (max-width: 1400px) {
-  .rail { width: 155px; }
+  .rail { width: 176px; min-width: 176px; }
   .greenhand { width: 300px; }
   body.gh-hidden .greenhand { width: 52px; }
   .work { padding: 18px; }
   .msg-row { grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr) auto; }
 }
 @media (max-width: 1200px) {
-  .rail { width: 125px; }
+  .rail { width: 176px; min-width: 176px; }
   .rail-item { font-size: 15px; height: 40px; }
   .greenhand { width: 275px; }
   body.gh-hidden .greenhand { width: 52px; }
@@ -269,39 +280,9 @@ body.gh-hidden .greenhand { width: 52px; }
 .pile-urgent { background: var(--canary); border: 1px solid var(--canary-edge); }
 .pile-nottoday { background: var(--pink); border: 1px solid var(--pink-edge); }
 .pile-aside { background: var(--aside); border: 1px solid var(--rule); }
-/* Greenhand the character (section F): glove with eyes, three states. */
-.hand-36 { width: 36px; height: 36px; color: var(--hand); flex: none; }
-.gh-char { position: relative; width: 54px; height: 70px; flex: none; display: flex; justify-content: center; align-items: flex-start; }
-.gh-head-icon { height: 48px; width: auto; color: var(--hand); display: block; }
-.gh-finger, .gh-palm, .gh-thumb { fill: var(--hand); }
-.gh-cuff { fill: var(--hand-dark); }
-.gh-rib { stroke: var(--hand-soft); stroke-width: 1.5; }
-.gh-eye ellipse { fill: var(--ink); }
-.gh-hi { fill: var(--paper); }
-.gh-glove { transform-box: fill-box; transform-origin: 50% 92%; transition: transform 0.2s ease-out; }
-.gh-eyes { transition: transform 0.2s ease-out; }
-.gh-eye { transform-box: fill-box; transform-origin: center; animation: gh-blink 4.5s ease-in-out infinite; }
-@keyframes gh-blink { 0%, 92% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } 98%, 100% { transform: scaleY(1); } }
-.gh-keyboard { position: absolute; left: 2px; right: 2px; bottom: 0; height: 22px; background: var(--ink-2); border-radius: 5px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; transform: translateY(12px); opacity: 0; transition: transform 0.22s ease-out, opacity 0.22s ease-out; }
-.gh-krow { display: flex; gap: 3px; flex: 1; }
-.gh-krow i { flex: 1; background: var(--surface-top); border-radius: 2px; display: block; }
-.gh-finger { transform-box: fill-box; transform-origin: top center; }
-.gh-char.gh-noticed .gh-glove { animation: gh-wave 1s ease-out 1; }
-@keyframes gh-wave { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-13deg); } 60% { transform: rotate(9deg); } }
-.gh-char.gh-noticed .gh-eye, .gh-char.gh-working .gh-eye { animation: none; }
-.gh-char.gh-working .gh-glove { transform: rotate(9deg) translateY(3px); }
-.gh-char.gh-working .gh-eyes { transform: translateY(2.5px); }
-.gh-char.gh-working .gh-keyboard { transform: translateY(0); opacity: 1; }
-.gh-char.gh-working .gh-finger { animation: gh-tap 0.7s ease-in-out infinite; }
-.gh-char.gh-working .gh-finger.f2 { animation-delay: 0.12s; }
-.gh-char.gh-working .gh-finger.f3 { animation-delay: 0.24s; }
-.gh-char.gh-working .gh-finger.f4 { animation-delay: 0.36s; }
-@keyframes gh-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3.5px); } }
-@media (prefers-reduced-motion: reduce) {
-  .gh-glove, .gh-eyes, .gh-eye, .gh-finger, .gh-keyboard { animation: none !important; transition: none !important; }
-  .gh-char.gh-noticed .gh-glove { transform: rotate(-10deg); }
-  .gh-char.gh-working .gh-keyboard { transform: translateY(0); }
-}
+/* Greenhand the picture (section L): one still image; Working adds dots
+   and a slow 3px rise/fall only while a call is in flight. */
+.gh-char { position: relative; flex: none; display: flex; justify-content: center; align-items: center; }
 /* Motion (section E), step 1: hover and press on everything clickable.
    Position and opacity only, short, easing out. */
 .btn, .tab, .rail-item, .home-pile, .truck-ticket, .msg-row, .gh-chip, .settings-link, .gh-icon-btn, .gh-show-btn, .set-links a { transition: transform 0.16s ease-out, background-color 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out, color 0.16s ease-out, opacity 0.16s ease-out; }
