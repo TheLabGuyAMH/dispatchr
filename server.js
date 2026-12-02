@@ -90,6 +90,29 @@ function stateJson() {
   };
 }
 
+function handleSettings(req, res) {
+  let body = "";
+  req.on("data", (chunk) => {
+    body += chunk;
+    if (body.length > 100000) req.destroy();
+  });
+  req.on("end", () => {
+    let data;
+    try {
+      data = JSON.parse(body || "{}");
+    } catch (e) {
+      sendText(res, 400, "Settings must be sent as JSON.");
+      return;
+    }
+    const saved = store.setSettings(data);
+    if (!saved) {
+      sendText(res, 400, "Settings are not valid.");
+      return;
+    }
+    sendJson(res, 200, saved);
+  });
+}
+
 function sendFile(res, file, type) {
   fs.readFile(file, (e, data) => {
     if (e) {
@@ -105,9 +128,13 @@ const PUBLIC = path.join(__dirname, "public");
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
-  const screen = url.pathname.match(/^\/screens\/(home|questions|trucks|messages|job-panel)\.js$/);
+  const screen = url.pathname.match(/^\/screens\/(home|questions|trucks|messages|job-panel|settings)\.js$/);
   if (req.method === "GET" && url.pathname === "/") {
     sendFile(res, path.join(PUBLIC, "index.html"), "text/html");
+  } else if (req.method === "GET" && url.pathname === "/inquiry") {
+    sendFile(res, path.join(PUBLIC, "inquiry.html"), "text/html");
+  } else if (req.method === "GET" && url.pathname === "/inquiry.js") {
+    sendFile(res, path.join(PUBLIC, "inquiry.js"), "text/javascript");
   } else if (req.method === "GET" && url.pathname === "/style.css") {
     sendFile(res, path.join(PUBLIC, "style.css"), "text/css");
   } else if (req.method === "GET" && url.pathname === "/app.js") {
@@ -118,6 +145,11 @@ const server = http.createServer((req, res) => {
     handleIncoming(req, res);
   } else if (req.method === "GET" && url.pathname === "/state") {
     sendJson(res, 200, stateJson());
+  } else if (req.method === "POST" && url.pathname === "/settings") {
+    handleSettings(req, res);
+  } else if (req.method === "POST" && url.pathname === "/clear") {
+    store.clearAll();
+    sendJson(res, 200, { ok: true });
   } else {
     sendText(res, 404, "Not found.");
   }

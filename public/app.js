@@ -3,8 +3,10 @@
 (function () {
   var currentScreen = "messages";
   var appState = null;
+  var lastVersion = null;
   var workEl = document.getElementById("work");
   var panelRoot = document.getElementById("panelRoot");
+  var settingsRoot = document.getElementById("settingsRoot");
   var screens = {
     home: window.HomeScreen,
     questions: window.QuestionsScreen,

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request service — Demo Plumbing &amp; AC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="inquiry-body">
+<div class="inquiry-card">
+  <p class="inq-shop">Demo Plumbing &amp; AC</p>
+  <h1 class="inq-title">Request service</h1>
+
+  <form id="inqForm">
+    <div class="inq-field">
+      <label class="inq-label" for="inqText">What&rsquo;s going on?</label>
+      <textarea id="inqText" rows="5" required></textarea>
+    </div>
+    <div class="inq-field">
+      <label class="inq-label" for="inqPhone">Phone number (optional)</label>
+      <input id="inqPhone" type="tel" autocomplete="tel">
+    </div>
+    <p class="inq-error" id="inqError" hidden></p>
+    <button class="btn btn-dark inq-send" type="submit" id="inqSend">Send</button>
+  </form>
+
+  <div id="inqDone" hidden>
+    <p class="inq-thanks">Thanks. We got your message.</p>
+    <button class="btn btn-light" type="button" id="inqAgain">Send another</button>
+  </div>
+
+  <p class="inq-demo">Demo form. Messages sent here go to the Dispatchr demo on this computer.</p>
+</div>
+<script src="/inquiry.js"></script>
+</body>
+</html>
