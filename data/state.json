@@ -129,8 +129,9 @@
         "phone": "361-555-0159",
         "place": "in the kitchen",
         "problem": "strong gas smell in kitchen",
-        "reply": "Hello Ruth Vega, thank you for letting us know about the strong gas smell in the kitchen.",
-        "urgency": "emergency"
+        "reply": "If you smell gas, leave the building now. Do not use a phone inside. Once you are well away, call 911 and your gas company. We will call you as soon as we can.",
+        "urgency": "emergency",
+        "tag": "Gas"
       }
     },
     {
@@ -414,8 +415,9 @@
         "phone": "unknown",
         "place": "en toda la casa",
         "problem": "carbon monoxide alarm sounding",
-        "reply": "Hola Daniel Reyes, entendemos que la alarma de monóxido de carbono está sonando en toda la casa.",
-        "urgency": "emergency"
+        "reply": "Si suena su alarma de monóxido de carbono, saque a todos al aire libre ahora y llame al 911. No vuelva a entrar hasta que los servicios de emergencia digan que es seguro. Le llamaremos lo antes posible.",
+        "urgency": "emergency",
+        "tag": "Carbon monoxide"
       }
     },
     {
@@ -438,8 +440,73 @@
       }
     }
   ],
+  "questions": [
+    {
+      "id": "same job:5,14",
+      "kind": "same job",
+      "messages": [
+        5,
+        14
+      ],
+      "quotes": [
+        "I'm calling for my grandmother Rosa Alvarez.",
+        "soy Rosa Alvarez y se me rompio la tuberia bajo el lavadero de la cocina."
+      ],
+      "ask": 14,
+      "question": "Are you Rosa Alvarez from Palm Court, and is this the same burst pipe under the kitchen sink that was reported earlier?",
+      "answer": null
+    },
+    {
+      "id": "same job:9,19",
+      "kind": "same job",
+      "messages": [
+        9,
+        19
+      ],
+      "quotes": [
+        "my water heater is leaking water all over the garage floor",
+        "My husband called earlier about our water heater leaking into the garage."
+      ],
+      "ask": 19,
+      "question": "Is this the same water heater leak in the garage that your husband called about earlier?",
+      "answer": null
+    },
+    {
+      "id": "same cause:2,6,11",
+      "kind": "same cause",
+      "messages": [
+        2,
+        6,
+        11
+      ],
+      "quotes": [
+        "in unit 2C at Seaside Palms. We have no hot water since this morning.",
+        "in 1A at seaside palms apts, no hot water all morning",
+        "apartamento 4B en Seaside Palms. desde temprano no tenemos agua caliente en todo el edificio."
+      ],
+      "ask": 11,
+      "question": "Has building management at Seaside Palms told you anything about the building water heater being out?",
+      "answer": null
+    },
+    {
+      "id": "same cause:8,17",
+      "kind": "same cause",
+      "messages": [
+        8,
+        17
+      ],
+      "quotes": [
+        "water pressure barely above nothing at my place. Im at 15 Sand Dollar Ln",
+        "pressure is super low since today, kitchen tap trickles. We are at 19 Sand Dollar Ln"
+      ],
+      "ask": 8,
+      "question": "Have any neighbors on Sand Dollar Ln reported low water pressure today?",
+      "answer": null
+    }
+  ],
+  "answers": [],
   "nextNumber": 24,
-  "version": 48,
+  "version": 51,
   "settings": {
     "dailyLimit": 0.5,
     "trucks": 2,

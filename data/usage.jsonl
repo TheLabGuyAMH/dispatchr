@@ -21,3 +21,4 @@
 {"time":"2026-12-02T07:52:28.201Z","purpose":"read","numbers":[21],"tokensIn":569,"tokensOut":336,"cost":0.00022490000000000002,"ok":true}
 {"time":"2026-12-02T07:52:29.357Z","purpose":"read","numbers":[22],"tokensIn":567,"tokensOut":386,"cost":0.0002497,"ok":true}
 {"time":"2026-12-02T07:52:30.669Z","purpose":"read","numbers":[23],"tokensIn":575,"tokensOut":489,"cost":0.000302,"ok":true}
+{"time":"2026-12-02T07:56:48.295Z","purpose":"link","numbers":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,20,21,22],"tokensIn":2035,"tokensOut":1595,"cost":0.001001,"ok":true}
