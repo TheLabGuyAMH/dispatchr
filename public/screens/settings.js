@@ -1,9 +1,40 @@
 // Settings panel: opens from "Settings" in the top bar. Fields save to the
 // server through POST /settings. Sample morning loads the sample messages.
-window.SettingsPanel = {
+window.SettingsPanel = (function () {
+  var closeTimer = null;
+  var closing = false;
+  function reduced() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+  function close(root) {
+    if (!root.firstChild || closing) return;
+    if (reduced()) { root.innerHTML = ""; return; }
+    closing = true;
+    var kids = root.children;
+    for (var i = 0; i < kids.length; i++) kids[i].classList.add("closing");
+    closeTimer = setTimeout(function () {
+      closeTimer = null;
+      closing = false;
+      root.innerHTML = "";
+    }, 240);
+  }
+  return {
+  close: close,
   toggle: function (root, state, refresh) {
     if (root.firstChild) {
-      root.innerHTML = "";
+      if (closing) {
+        if (closeTimer) clearTimeout(closeTimer);
+        closeTimer = null;
+        closing = false;
+        var kids = root.children;
+        for (var i = 0; i < kids.length; i++) kids[i].classList.remove("closing");
+        var panel0 = root.querySelector(".settings-panel");
+        var dim0 = root.querySelector(".settings-dim");
+        if (panel0) panel0.classList.add("open");
+        if (dim0) dim0.classList.add("open");
+      } else {
+        close(root);
+      }
       return;
     }
     var settings = (state && state.settings) || { shopName: "Baywater Plumbing & AC", dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 };
@@ -193,6 +224,12 @@ window.SettingsPanel = {
     links.appendChild(usage);
     panel.appendChild(links);
 
+    var dim = h("div", "settings-dim");
+    dim.addEventListener("click", function () { close(root); });
+    root.appendChild(dim);
     root.appendChild(panel);
+    if (reduced()) { dim.classList.add("open"); panel.classList.add("open"); }
+    else requestAnimationFrame(function () { dim.classList.add("open"); panel.classList.add("open"); });
   },
-};
+  };
+})();

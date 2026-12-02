@@ -294,3 +294,47 @@ body.gh-hidden .greenhand { width: 52px; }
   .gh-char.gh-noticed .gh-glove { transform: rotate(-10deg); }
   .gh-char.gh-working .gh-keyboard { transform: translateY(0); }
 }
+/* Motion (section E), step 1: hover and press on everything clickable.
+   Position and opacity only, short, easing out. */
+.btn, .tab, .rail-item, .home-pile, .truck-ticket, .msg-row, .gh-chip, .settings-link, .gh-icon-btn, .gh-show-btn, .set-links a { transition: transform 0.16s ease-out, background-color 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out, color 0.16s ease-out, opacity 0.16s ease-out; }
+.btn:hover, .tab:hover, .home-pile:hover, .truck-ticket:hover, .gh-chip:hover { transform: translateY(-1px); }
+.rail-item:hover, .msg-row:hover, .settings-link:hover, .gh-icon-btn:hover, .gh-show-btn:hover, .set-links a:hover { transform: none; }
+.btn:active, .tab:active, .rail-item:active, .home-pile:active, .truck-ticket:active, .msg-row:active, .gh-chip:active, .settings-link:active, .gh-icon-btn:active, .gh-show-btn:active, .set-links a:active { transform: translateY(1px); opacity: 0.85; }
+.rail-item:active, .msg-row:active { transform: none; }
+button, a, .msg-row, .truck-ticket, [role="button"] { cursor: pointer; }
+/* Motion step 2: panels slide in and out. Position and opacity only. */
+.panel-overlay { opacity: 0; transition: opacity 0.22s ease-out; }
+.panel-overlay.open { opacity: 1; }
+.job-panel { transform: translateX(48px); opacity: 0; transition: transform 0.24s ease-out, opacity 0.24s ease-out; }
+.panel-overlay.open .job-panel { transform: translateX(0); opacity: 1; }
+.panel-overlay.closing { opacity: 0; }
+.panel-overlay.closing .job-panel { transform: translateX(48px); opacity: 0; }
+.settings-dim { position: fixed; inset: 0; background: rgba(22, 32, 42, 0.25); opacity: 0; transition: opacity 0.22s ease-out; z-index: 40; }
+.settings-dim.open { opacity: 1; }
+.settings-dim.closing { opacity: 0; }
+.settings-panel { opacity: 0; transform: translateY(-10px); transition: transform 0.24s ease-out, opacity 0.24s ease-out; }
+.settings-panel.open { opacity: 1; transform: translateY(0); }
+.settings-panel.closing { opacity: 0; transform: translateY(-10px); }
+.greenhand { transition: width 0.22s ease-out; }
+/* Motion step 3: the new screen eases in on a rail change only. */
+.work.screen-in > * { animation: screen-in 0.22s ease-out both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* Motion step 4: new Greenhand lines, a new message, a changed count.
+   Each is marked once, on the element that changed. */
+.gh-entry-in, .gh-owner-in { animation: gh-entry-in 0.2s ease-out both; }
+@keyframes gh-entry-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.msg-row.msg-arrive { animation: msg-arrive 0.3s ease-out both; }
+@keyframes msg-arrive { from { opacity: 0; background-color: var(--hand-soft); } to { opacity: 1; background-color: transparent; } }
+.count-flip { animation: count-flip 0.3s ease-out both; }
+@keyframes count-flip { from { opacity: 0.25; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+.truck-ticket.stop-changed { animation: msg-arrive 0.3s ease-out both; }
+/* Motion step 5: Home piles arrive in turn; after a yes the joined ticket
+   eases in and the moved lines follow one after another. */
+.home-pile.pile-in { animation: pile-in 0.24s ease-out both; }
+@keyframes pile-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.q-joined.joined-in { animation: gh-entry-in 0.22s ease-out both; }
+.q-moved li.moved-in { animation: gh-entry-in 0.2s ease-out both; }
+/* Reduced motion: nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

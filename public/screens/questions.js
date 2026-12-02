@@ -6,6 +6,7 @@
 window.QuestionsScreen = (function () {
   var currentId = null;
   var answeredView = null; // { id, answer } after a yes or a no
+  var justYes = false; // true only for the render right after a yes
   var savedWork = null;
   var savedState = null;
   var savedOpen = null;
@@ -286,6 +287,7 @@ window.QuestionsScreen = (function () {
       postAnswer(q.id, a, function (fresh) {
         if (a === "yes" || a === "no") {
           answeredView = { id: q.id, answer: a };
+          justYes = a === "yes";
         } else {
           answeredView = null;
           var allFresh = (fresh && fresh.questions) || [];
@@ -307,7 +309,9 @@ window.QuestionsScreen = (function () {
     var countWord = count === 2 ? "two" : String(count);
     var heading = same ? "The " + countWord + " messages from " + same + " are now one job" : joinedName + " are now one job";
     work.appendChild(h("h2", "q-after-title", heading));
-    var t = h("div", "ticket q-joined");
+    // Step 5: the joined ticket eases in only on the render right after
+    // the yes; later refresh redraws of this view stay still.
+    var t = h("div", "ticket q-joined" + (justYes ? " joined-in" : ""));
     if (job) {
       t.style.borderLeftColor = URGENCY[job.urgency] || "var(--rule)";
       t.appendChild(h("div", "ticket-name", joinedName));
@@ -335,7 +339,11 @@ window.QuestionsScreen = (function () {
       line.appendChild(document.createTextNode(" Here is what moved:"));
       col.appendChild(line);
       var ul = h("ul", "q-moved");
-      moved.forEach(function (s) { ul.appendChild(h("li", "", cleanName(s))); });
+      moved.forEach(function (s, i) {
+        var li = h("li", justYes ? "moved-in" : "", cleanName(s));
+        if (justYes) li.style.animationDelay = (120 + i * 70) + "ms";
+        ul.appendChild(li);
+      });
       col.appendChild(ul);
     }
     wrap.appendChild(col);
@@ -345,6 +353,7 @@ window.QuestionsScreen = (function () {
     row2.appendChild(btn("See the trucks", "btn-light", seeTrucks));
     row2.appendChild(btn("Undo", "btn-light", doUndo));
     work.appendChild(row2);
+    justYes = false;
   }
 
   function renderAfterNo(work, state, q) {

@@ -1,6 +1,8 @@
 // Trucks screen: one row per truck, stops as tickets, Open for empty slots.
 // Clicking a stop opens the job panel (already exists).
-window.TrucksScreen = {
+window.TrucksScreen = (function () {
+  var prevPlace = null;
+  return {
   render: function (work, state, openJob) {
     function h(tag, cls, text) {
       var el = document.createElement(tag);
@@ -40,6 +42,7 @@ window.TrucksScreen = {
 
     work.appendChild(h("h1", "page-title", "Today's trucks"));
     work.appendChild(h("p", "page-sub", "Stops are in the order each truck runs them. Tap a stop to see the job."));
+    var nowPlace = {};
 
     for (var t = 1; t <= trucks; t++) {
       var row = h("div", "truck-row");
@@ -58,7 +61,10 @@ window.TrucksScreen = {
           }
         }
         if (job) {
-          var ticket = h("div", "ticket truck-ticket");
+          var placeKey = (job.messages || []).join(",") + "|" + job.truck + "," + job.stop + "," + job.pile;
+          nowPlace[placeKey] = true;
+          var changed = prevPlace && !(placeKey in prevPlace);
+          var ticket = h("div", "ticket truck-ticket" + (changed ? " stop-changed" : ""));
           ticket.setAttribute("tabindex", "0");
           ticket.setAttribute("role", "button");
           var ariaName = String(job.name || "unknown").split("unknown").join("No name given");
@@ -128,5 +134,7 @@ window.TrucksScreen = {
       row.appendChild(list);
       work.appendChild(row);
     }
+    prevPlace = nowPlace;
   },
-};
+  };
+})();

@@ -5,6 +5,8 @@ window.MessagesScreen = (function () {
   var savedWork = null;
   var savedState = null;
   var savedOpen = null;
+  var prevNumbers = null;
+  var prevTabs = null;
 
   const TABS = ["All", "On trucks", "Urgent replies waiting", "Not today", "Set aside"];
 
@@ -84,9 +86,13 @@ window.MessagesScreen = (function () {
     work.appendChild(h("p", "page-sub", "Every message from this morning and where it ended up."));
 
     var tabs = h("div", "tabs");
+    var nowTabs = {};
     TABS.forEach(function (label) {
       var count = label === "All" ? messages.length : piles[label] || 0;
-      var btn = h("button", "tab" + (label === selectedTab ? " active" : ""), label + " " + count);
+      nowTabs[label] = count;
+      // Step 4: a tab count that changed is marked once, that tab only.
+      var flip = prevTabs && prevTabs[label] !== count ? " count-flip" : "";
+      var btn = h("button", "tab" + (label === selectedTab ? " active" : "") + flip, label + " " + count);
       btn.setAttribute("data-tab", label);
       btn.addEventListener("click", function () {
         selectedTab = label;
@@ -102,12 +108,18 @@ window.MessagesScreen = (function () {
     });
     if (!visible.length) {
       work.appendChild(h("p", "page-sub", "No messages here."));
+      prevNumbers = nowNumbers;
+      prevTabs = nowTabs;
       return;
     }
 
     var box = h("div", "msg-box");
+    var nowNumbers = {};
+    messages.forEach(function (m) { nowNumbers[m.number] = true; });
     visible.forEach(function (m) {
-      var row = h("div", "msg-row");
+      // Step 4: a message that just arrived eases in; old rows do not move.
+      var arrive = prevNumbers && !prevNumbers[m.number] ? " msg-arrive" : "";
+      var row = h("div", "msg-row" + arrive);
       row.setAttribute("tabindex", "0");
       row.setAttribute("role", "button");
       row.setAttribute("aria-label", "Open job panel for " + nameOf(m));
@@ -126,6 +138,8 @@ window.MessagesScreen = (function () {
       box.appendChild(row);
     });
     work.appendChild(box);
+    prevNumbers = nowNumbers;
+    prevTabs = nowTabs;
   }
 
   function setTab(t) { selectedTab = t; }

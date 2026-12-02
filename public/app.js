@@ -14,23 +14,41 @@
     messages: window.MessagesScreen,
   };
 
+  var prevQ = null;
   function renderChrome() {
     var shopEl = document.getElementById("shopName");
     if (shopEl) shopEl.textContent = (appState.settings && appState.settings.shopName) || "Baywater Plumbing & AC";
     var q = document.getElementById("qCount");
     var n = (appState.questions || []).filter(function (x) { return x.answer == null || x.answer === "not-sure"; }).length;
     q.hidden = n === 0;
-    q.textContent = n;
+    if (n !== prevQ) {
+      q.textContent = n;
+      // Step 4: the Questions count marks its change once, that pill only.
+      if (prevQ !== null && n > 0) {
+        q.classList.remove("count-flip");
+        void q.offsetWidth;
+        q.classList.add("count-flip");
+      }
+    }
+    prevQ = n;
     document.querySelectorAll(".rail-item").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-screen") === currentScreen);
     });
   }
 
-  function renderWork() {
+  var firstRender = true;
+  function renderWork(animate) {
     var st = workEl.scrollTop;
     workEl.innerHTML = "";
-    screens[currentScreen].render(workEl, appState, openJob);
+    var opts = { animate: !!animate };
+    screens[currentScreen].render(workEl, appState, openJob, opts);
     workEl.scrollTop = st;
+    // Step 3: only a rail change (or the first show) eases the screen in.
+    // A state refresh redraws without the class, so it moves nothing.
+    if (animate) {
+      workEl.classList.add("screen-in");
+      setTimeout(function () { workEl.classList.remove("screen-in"); }, 260);
+    }
   }
 
   function refresh() {
@@ -46,7 +64,9 @@
         // from the inquiry form shows up by itself, with no reload.
         if (changed) {
           renderChrome();
-          renderWork();
+          var animate = firstRender;
+          firstRender = false;
+          renderWork(animate);
         }
       })
       .catch(function () {});
@@ -62,7 +82,7 @@
     b.addEventListener("click", function () {
       currentScreen = b.getAttribute("data-screen");
       renderChrome();
-      renderWork();
+      renderWork(true);
     });
   });
   document.getElementById("settingsLink").addEventListener("click", function (e) {
@@ -72,7 +92,8 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       window.JobPanel.close(panelRoot);
-      settingsRoot.innerHTML = "";
+      if (window.SettingsPanel && window.SettingsPanel.close) window.SettingsPanel.close(settingsRoot);
+      else settingsRoot.innerHTML = "";
     }
   });
 

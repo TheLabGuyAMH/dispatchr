@@ -4,6 +4,8 @@ window.HomeScreen = (function () {
   var MAP_W = 760;
   var MAP_H = 440;
   var viewportEl = null;
+  var prevPiles = null;
+  var prevTotal = null;
 
   function fitMap() {
     if (!viewportEl) return;
@@ -18,7 +20,7 @@ window.HomeScreen = (function () {
   window.addEventListener("resize", fitMap);
 
   return {
-    render: function (work, state, openJob) {
+    render: function (work, state, openJob, opts) {
       function h(tag, cls, text) {
         var el = document.createElement(tag);
         if (cls) el.className = cls;
@@ -82,7 +84,8 @@ window.HomeScreen = (function () {
         "</svg>";
 
       var mid = h("div", "home-mid");
-      mid.appendChild(h("span", "home-mid-num", String(total)));
+      var midFlip = prevTotal !== null && prevTotal !== total ? " count-flip" : "";
+      mid.appendChild(h("span", "home-mid-num" + midFlip, String(total)));
       mid.appendChild(h("span", "home-mid-sub", "messages this morning"));
       map.appendChild(mid);
 
@@ -94,7 +97,7 @@ window.HomeScreen = (function () {
         { key: "Set aside", name: "Set aside", pos: "home-pos-aside", pile: "pile-aside", small: "Spam or wrong number", go: function () { go("messages", "Set aside"); } },
       ];
 
-      defs.forEach(function (d) {
+      defs.forEach(function (d, i) {
         var count = piles[d.key] || 0;
         var stack = h("div", "home-stack " + d.pos);
         if (count > 1) {
@@ -105,10 +108,15 @@ window.HomeScreen = (function () {
           stack.appendChild(b1);
           stack.appendChild(b2);
         }
-        var btn = h("button", "home-pile " + d.pile);
+        // Step 5: piles arrive in turn on a fresh show only (opts.animate),
+        // never on a state refresh. A pile count that changed flips once.
+        var arrive = opts && opts.animate ? " pile-in" : "";
+        var btn = h("button", "home-pile " + d.pile + arrive);
+        if (arrive) btn.style.animationDelay = (i * 60) + "ms";
         btn.setAttribute("type", "button");
         btn.setAttribute("aria-label", d.name + ", " + count + ". Open.");
-        btn.appendChild(h("span", "home-num", String(count)));
+        var flip = prevPiles && prevPiles[d.key] !== count ? " count-flip" : "";
+        btn.appendChild(h("span", "home-num" + flip, String(count)));
         btn.appendChild(h("span", "home-name", d.name));
         btn.appendChild(h("span", "home-small " + (d.smallCls || ""), d.small));
         btn.addEventListener("click", d.go);
@@ -121,6 +129,9 @@ window.HomeScreen = (function () {
       work.appendChild(wrap);
       viewportEl = viewport;
       fitMap();
+      prevPiles = {};
+      defs.forEach(function (d) { prevPiles[d.key] = piles[d.key] || 0; });
+      prevTotal = total;
     },
   };
 })();

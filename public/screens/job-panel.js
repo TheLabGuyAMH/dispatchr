@@ -1,6 +1,10 @@
 // Job panel: opens over the right side. Shows Ends up and the reply with
 // the closing line for where the job ended up.
 window.JobPanel = (function () {
+  var closeTimer = null;
+  function reduced() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
   var CLOSING = {
     "On trucks": {
       English: "You are on today's schedule.",
@@ -93,6 +97,7 @@ window.JobPanel = (function () {
     var dotCls = { emergency: "dot dot-emergency", "same day": "dot dot-sameday", routine: "dot dot-routine" };
     var labels = { emergency: "Emergency", "same day": "Same day", routine: "Routine" };
 
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
     root.innerHTML = "";
     var overlay = h("div", "panel-overlay");
     var panel = h("div", "job-panel");
@@ -192,10 +197,22 @@ window.JobPanel = (function () {
       if (e.target === overlay) window.JobPanel.close(root);
     });
     root.appendChild(overlay);
+    if (reduced()) overlay.classList.add("open");
+    else requestAnimationFrame(function () { overlay.classList.add("open"); });
   }
 
   return {
     show: show,
-    close: function (root) { root.innerHTML = ""; },
+    close: function (root) {
+      var overlay = root.firstChild;
+      if (!overlay) return;
+      if (closeTimer) return;
+      if (reduced()) { root.innerHTML = ""; return; }
+      overlay.classList.add("closing");
+      closeTimer = setTimeout(function () {
+        closeTimer = null;
+        root.innerHTML = "";
+      }, 240);
+    },
   };
 })();

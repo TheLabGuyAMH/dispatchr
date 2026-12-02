@@ -155,7 +155,8 @@ window.Greenhand = (function () {
   }
 
   function greenhand(lines, withButton, openMessage) {
-    var entry = h("div", "gh-entry");
+    // Step 4: a new line eases in; existing lines are left alone.
+    var entry = h("div", "gh-entry gh-entry-in");
     entry.appendChild(hand16());
     var col = h("div", "gh-line-col");
     (Array.isArray(lines) ? lines : [lines]).forEach(function (t) {
@@ -183,7 +184,7 @@ window.Greenhand = (function () {
   }
 
   function owner(text) {
-    var wrap = h("div", "gh-owner");
+    var wrap = h("div", "gh-owner gh-owner-in");
     wrap.appendChild(h("span", "gh-owner-box", text));
     record.appendChild(wrap);
     scrollEnd();
