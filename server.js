@@ -7,6 +7,7 @@ const store = require("./data");
 const meta = require("./meta");
 const reader = require("./reader");
 const hazard = require("./hazard");
+const linker = require("./linker");
 
 meta.loadEnv();
 
@@ -27,6 +28,7 @@ async function pump() {
     console.log("queue error: " + e.message);
   } finally {
     pumping = false;
+    if (process.env.NO_AI !== "1") linker.schedule();
   }
 }
 
@@ -82,7 +84,7 @@ function stateJson() {
   const s = store.getState();
   return {
     messages: s.messages,
-    questions: [],
+    questions: s.questions,
     plan: [],
     piles: {},
     settings: s.settings,
@@ -111,6 +113,38 @@ function handleSettings(req, res) {
       return;
     }
     sendJson(res, 200, saved);
+  });
+}
+
+// POST /answer: { id, answer } with answer "yes", "no" or "not-sure".
+function handleAnswer(req, res) {
+  let body = "";
+  req.on("data", (chunk) => {
+    body += chunk;
+    if (body.length > 100000) req.destroy();
+  });
+  req.on("end", () => {
+    let data;
+    try {
+      data = JSON.parse(body || "{}");
+    } catch (e) {
+      sendText(res, 400, "Answer must be sent as JSON.");
+      return;
+    }
+    let a = String(data.answer || "").trim().toLowerCase();
+    if (a === "yes") a = "yes";
+    else if (a === "no") a = "no";
+    else if (a === "not-sure" || a === "not sure" || a === "not sure yet" || a === "notsure") a = "not-sure";
+    else {
+      sendText(res, 400, "Answer must be yes, no or not-sure.");
+      return;
+    }
+    const saved = store.recordAnswer(String(data.id || ""), a);
+    if (!saved) {
+      sendText(res, 404, "Question not found.");
+      return;
+    }
+    sendJson(res, 200, { ok: true, question: saved });
   });
 }
 
@@ -150,6 +184,17 @@ const server = http.createServer((req, res) => {
     sendJson(res, 200, stateJson());
   } else if (req.method === "POST" && url.pathname === "/settings") {
     handleSettings(req, res);
+  } else if (req.method === "POST" && url.pathname === "/answer") {
+    handleAnswer(req, res);
+  } else if (req.method === "POST" && url.pathname === "/undo") {
+    const last = store.undoAnswer();
+    sendJson(res, 200, { ok: true, undone: last });
+  } else if (req.method === "POST" && url.pathname === "/link") {
+    linker.runLinker().then((r) => {
+      sendJson(res, 200, { ok: true, questions: store.getQuestions().length, result: r });
+    }).catch(() => {
+      sendText(res, 500, "Linker failed.");
+    });
   } else if (req.method === "POST" && url.pathname === "/clear") {
     store.clearAll();
     sendJson(res, 200, { ok: true });
@@ -173,4 +218,5 @@ recheckStored();
 server.listen(PORT, "127.0.0.1", () => {
   console.log("Dispatchr listening on 127.0.0.1:" + PORT);
   pump();
+  if (process.env.NO_AI !== "1") linker.schedule();
 });

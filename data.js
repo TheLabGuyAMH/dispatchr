@@ -6,7 +6,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const STATE_FILE = path.join(DATA_DIR, "state.json");
 
 function emptyState() {
-  return { messages: [], nextNumber: 1, version: 1, settings: { dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 } };
+  return { messages: [], questions: [], answers: [], nextNumber: 1, version: 1, settings: { dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 } };
 }
 
 let state = load();
@@ -33,6 +33,74 @@ function getState() {
 
 function getMessages() {
   return state.messages;
+}
+
+function getQuestions() {
+  return state.questions;
+}
+
+// A question's identity is its kind plus its message numbers in order.
+// Answers are saved under that identity, so they are kept on a new run.
+function questionId(p) {
+  return p.kind + ":" + p.messages.join(",");
+}
+
+// Saves the linker result. Questions already answered stay even when the
+// new run no longer proposes them. Unanswered ones not re-proposed are removed.
+function replaceQuestions(proposals) {
+  const old = state.questions;
+  const oldById = new Map(old.map((q) => [q.id, q]));
+  const newIds = new Set(proposals.map(questionId));
+  const next = [];
+  for (const p of proposals) {
+    const id = questionId(p);
+    const prev = oldById.get(id);
+    next.push({
+      id, kind: p.kind, messages: p.messages.slice(), quotes: p.quotes.slice(),
+      ask: p.ask, question: p.question, answer: prev ? prev.answer : null,
+    });
+  }
+  for (const q of old) {
+    if (!newIds.has(q.id) && q.answer !== null) next.push(q);
+  }
+  state.questions = next;
+  save();
+  return next;
+}
+
+// Saves an answer. "not-sure" moves the question to the end, per section F.
+function recordAnswer(id, answer) {
+  const q = state.questions.find((x) => x.id === id);
+  if (!q) return null;
+  if (!["yes", "no", "not-sure"].includes(answer)) return null;
+  q.answer = answer;
+  state.answers.push({ id, answer });
+  if (answer === "not-sure") {
+    const i = state.questions.indexOf(q);
+    if (i !== -1) {
+      state.questions.splice(i, 1);
+      state.questions.push(q);
+    }
+  }
+  save();
+  return q;
+}
+
+// Takes back the latest answer. Returns the removed entry, or null.
+function undoAnswer() {
+  if (!state.answers.length) return null;
+  const last = state.answers.pop();
+  let prev = null;
+  for (let i = state.answers.length - 1; i >= 0; i--) {
+    if (state.answers[i].id === last.id) {
+      prev = state.answers[i].answer;
+      break;
+    }
+  }
+  const q = state.questions.find((x) => x.id === last.id);
+  if (q) q.answer = prev;
+  save();
+  return last;
 }
 
 // Saves a new message with the next number and status Waiting to be read.
@@ -85,6 +153,8 @@ function setSettings(patch) {
 // meta.js, not by this module.
 function clearAll() {
   state.messages = [];
+  state.questions = [];
+  state.answers = [];
   state.nextNumber = 1;
   save();
 }
@@ -94,4 +164,4 @@ function countToday() {
   return state.messages.filter((m) => m.time.slice(0, 10) === today).length;
 }
 
-module.exports = { DATA_DIR, getState, getMessages, addMessage, setReading, countToday, setSettings, clearAll };
+module.exports = { DATA_DIR, getState, getMessages, addMessage, setReading, countToday, setSettings, clearAll, getQuestions, replaceQuestions, recordAnswer, undoAnswer };

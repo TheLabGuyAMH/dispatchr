@@ -124,3 +124,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .set-note { font-size: 13px; color: var(--ink-2); margin: 6px 0 4px; }
 .set-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .set-links a { font-size: 13px; color: var(--ink-2); }
+/* Questions screen */
+.q-list { display: flex; flex-direction: column; gap: 14px; }
+.q-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.q-kind { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.q-line { font-size: 14px; margin: 6px 0; }
+.q-question { font-size: 15px; font-weight: 600; margin: 10px 0 0; }
+.q-quotes { margin: 8px 0; }
+.q-empty { color: var(--ink-2); }

@@ -124,10 +124,26 @@ window.SettingsPanel = {
     panel.appendChild(clearBtn);
 
     var linkBtn = h("button", "btn btn-light set-btn", "Look for links again");
-    linkBtn.disabled = true;
-    linkBtn.setAttribute("title", "Coming soon");
+    var linkStatus = h("p", "set-note", "Asks the model to look over the jobs again.");
+    linkBtn.addEventListener("click", function () {
+      linkBtn.disabled = true;
+      linkStatus.textContent = "Looking for links...";
+      fetch("/link", { method: "POST" })
+        .then(function (resp) {
+          return resp.json();
+        })
+        .then(function (data) {
+          linkStatus.textContent = "Done. " + (data.questions == null ? 0 : data.questions) + " questions now.";
+          linkBtn.disabled = false;
+          refresh();
+        })
+        .catch(function () {
+          linkStatus.textContent = "Could not look for links.";
+          linkBtn.disabled = false;
+        });
+    });
     panel.appendChild(linkBtn);
-    panel.appendChild(h("p", "set-note", "Coming soon"));
+    panel.appendChild(linkStatus);
 
     var links = h("div", "set-links");
     var inq = h("a", "", "Open the inquiry form");

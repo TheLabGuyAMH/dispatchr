@@ -1,5 +1,7 @@
-// Self-checks for the hazard check (section D). Calls no AI.
+// Self-checks for the hazard check (section D) and the linker checks
+// (section E). Calls no AI. Proposals below are made up.
 const hazard = require("./hazard");
+const linker = require("./linker");
 
 let failed = 0;
 function check(name, ok) {
@@ -41,6 +43,63 @@ function check(name, ok) {
     reading.reply === draft && reading.urgency === "routine" && !reading.tag
   );
   console.log("  reply=" + reading.reply);
+}
+
+// Made-up messages for the linker checks. Numbers 1, 2, 3, 5 are jobs;
+// number 4 is spam.
+const fakeMessages = [
+  { number: 1, text: "My pipe burst under the sink at Palm Court.", reading: { kind: "job", name: "Rosa Alvarez" } },
+  { number: 2, text: "Hi, calling for Rosa Alvarez. Her pipe burst under the kitchen sink.", reading: { kind: "job", name: "Grandson" } },
+  { number: 3, text: "Water heater is leaking into the garage.", reading: { kind: "job", name: "Marc" } },
+  { number: 4, text: "Buy my SEO services, call me today.", reading: { kind: "spam", name: "Alex" } },
+  { number: 5, text: "It is leaking water all over the garage floor.", reading: { kind: "job", name: "Lisa Torres" } },
+  { number: 6, text: '"No hot water" since this morning in unit 2C.', reading: { kind: "job", name: "Danny Ruiz" } },
+];
+
+// Check 1: every message number exists and is a job. A proposal naming a
+// missing number or the spam message (4) is dropped; one naming only jobs stays.
+{
+  const good = { kind: "same job", messages: [1, 2], quotes: ["pipe burst under the sink", "Her pipe burst"], ask: 1, question: "Are these the same burst pipe?" };
+  const missing = { kind: "same job", messages: [1, 99], quotes: ["pipe burst", "nope"], ask: 1, question: "Missing?" };
+  const spam = { kind: "same job", messages: [1, 4], quotes: ["pipe burst", "SEO services"], ask: 1, question: "Spam?" };
+  const kept = linker.checkProposals([good, missing, spam], fakeMessages);
+  check("linker check 1 drops proposals with a missing number or a spam message", kept.length === 1 && kept[0] === good);
+  console.log("  kept=" + kept.length);
+}
+
+// Check 2: every quote really appears in its message, ignoring case,
+// extra spaces and curly quotes. A changed word drops the proposal.
+{
+  const loose = { kind: "same job", messages: [1, 2], quotes: ["  PIPE   BURST   under the sinking "], ask: 1, question: "Loose?" };
+  const curly = { kind: "same cause", messages: [6, 3], quotes: ["no hot water", "leaking into the garage"], ask: 6, question: "Curly?" };
+  const wrong = { kind: "same job", messages: [1, 2], quotes: ["pipe burst under the sink", "words not in the message"], ask: 1, question: "Wrong?" };
+  // curly-quote case: 6 contains straight quotes; a curly-quote version must still pass.
+  const curlyMsg = { number: 7, text: "It said \u201Cno hot water\u201D all morning.", reading: { kind: "job", name: "Elena" } };
+  const curlyQuote = { kind: "same cause", messages: [7, 6], quotes: ["\u201Cno hot water\u201D", "unit 2C"], ask: 7, question: "Curly marks?" };
+  const kept = linker.checkProposals([curly, wrong], fakeMessages);
+  check("linker check 2 drops a proposal whose quote is not in its message", kept.length === 1 && kept[0] === curly);
+  const kept2 = linker.checkProposals([curlyQuote], [...fakeMessages, curlyMsg]);
+  check("linker check 2 ignores case, extra spaces and curly quotes", kept2.length === 1 && kept2[0] === curlyQuote);
+  console.log("  kept=" + kept.length + " kept2=" + kept2.length + " quotes ok");
+}
+
+// Check 3: ask must be one of the proposal's message numbers.
+{
+  const badAsk = { kind: "same job", messages: [1, 2], quotes: ["pipe burst", "Her pipe burst"], ask: 5, question: "Wrong ask?" };
+  const goodAsk = { kind: "same job", messages: [1, 2], quotes: ["pipe burst", "Her pipe burst"], ask: 2, question: "Good ask?" };
+  const kept = linker.checkProposals([badAsk, goodAsk], fakeMessages);
+  check("linker check 3 drops a proposal whose ask is not in its messages", kept.length === 1 && kept[0] === goodAsk);
+  console.log("  kept=" + kept.length);
+}
+
+// Check 4: a message can be in only one same job proposal. The first stays.
+{
+  const first = { kind: "same job", messages: [1, 2], quotes: ["pipe burst", "Her pipe burst"], ask: 1, question: "First?" };
+  const second = { kind: "same job", messages: [2, 3], quotes: ["Her pipe burst", "leaking"], ask: 2, question: "Second?" };
+  const cause = { kind: "same cause", messages: [2, 3, 6], quotes: ["Her pipe burst", "leaking", "unit 2C"], ask: 3, question: "Cause overlap is allowed?" };
+  const kept = linker.checkProposals([first, second, cause], fakeMessages);
+  check("linker check 4 keeps the first same job proposal holding a message", kept.length === 2 && kept[0] === first && kept[1] === cause);
+  console.log("  kept=" + kept.length);
 }
 
 process.exitCode = failed ? 1 : 0;
