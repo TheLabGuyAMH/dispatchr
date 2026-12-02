@@ -1,0 +1,9 @@
+Piece 8 of 11: the Trucks screen.
+
+Read kit/1-rules.md and NOTES.md. Then read the section "Trucks" of kit/4-screens.md, and "Parts used on several screens" in kit/3-look.md.
+
+The picture kit/design/4-trucks.png shows the target. Open it with your file tools if you can view pictures. If you cannot, work from the written files alone.
+
+Build the Trucks screen exactly as that section says. Every stop opens the job panel that already exists. Reuse the ticket styles. Change nothing on the server unless the screen needs a value that the state does not give yet.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

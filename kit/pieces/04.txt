@@ -1,0 +1,12 @@
+Piece 4 of 11: the fictional sample morning.
+
+Read kit/1-rules.md and NOTES.md. Then read all of kit/5-sample-morning.md.
+
+Build:
+1. Write the 23 fictional messages yourself, following the recipe, and save them in one file in a folder named sample.
+2. The loader. It sends the messages to /incoming one at a time, half a second apart, each marked as a sample. It runs two ways: from the "Load the sample morning" button in Settings, which is now switched on, and from the command node sample/load.js while the server is running.
+3. Messages marked as samples show the channel "Sample". The top bar shows "Fictional sample messages" while any are loaded.
+
+Do not run the loader yourself. After this session the script clears the data, runs node sample/load.js against the real server, and expects GET /state to show 23 messages, none of them still "Waiting to be read", within 10 minutes.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

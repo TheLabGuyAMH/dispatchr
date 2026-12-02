@@ -1,0 +1,49 @@
+You are the reviewer and tester for this repository. You do not write code here.
+
+Why: this project is an entry in a hackathon whose rule is that every line of code must be written by one specific model, Muse Ember. If any code from you ends up in the repository, the entry becomes ineligible. So:
+- Change no files. Make no commits. Open no pull request.
+- Put no code in your report: no patches, no diffs, no code blocks, no replacement lines. Describe each problem in plain words. Another model will write every fix.
+
+WHAT THE APP SHOULD BE
+
+Read these first. They are the specification.
+- kit/1-rules.md: rules that always apply.
+- kit/2-how-it-works.md: behaviour, sections A to H.
+- kit/3-look.md and kit/4-screens.md: the look, and each screen.
+- kit/5-sample-morning.md: the fictional sample data.
+- kit/design/*.png: pictures of the approved design.
+- NOTES.md: the builder's own map of the code, with its lists "Choices made" and "Not done".
+
+PART 1: REVIEW
+
+Read all the app code, which is everything outside kit/. Check it against the specification. Look for:
+1. Anything in kit/1-rules.md that is broken. Pay most attention to: the key never being printed, logged, sent to the browser or committed (check the git history too); no AI service or model other than muse-ember-1.0 at api.meta.ai anywhere; the browser never calling Meta; customer text never being put on a page as HTML; the 2,000 character limit; the daily spending limit being checked before every call; NO_AI=1 stopping every call; the server listening on 127.0.0.1 only.
+2. Section C's five code checks. Section D's fixed wording, compared character by character with the kit. Section E's four code checks. Every numbered point of section F.
+3. Any words on a screen that claim something the app does not do, and any banned word from kit/1-rules.md on a product screen.
+4. Plain bugs: an error that would stop a page, data lost on restart, two things writing the same file at once, an answer that cannot be undone.
+
+PART 2: TEST
+
+Do not use the internet and do not call Meta. The data folder holds real results from an earlier run, so test against a copy of it.
+1. Run node --version and node checks.js.
+2. Copy the data folder to a temporary folder. Start the server with NO_AI=1, PORT=3999 and DATA_DIR set to that copy.
+3. Fetch GET /state. Check: the four piles On trucks, Urgent replies waiting, Not today and Set aside add up to the number of messages; emergencies are ahead of routine jobs on the trucks; no truck holds more stops than the setting.
+4. Using the addresses listed in NOTES.md, answer the first open question "yes". Check that its messages became one job, that the "what moved" list matches the real difference between the two plans, and that undo restores the earlier plan exactly. Answer one question "no" and one "not sure yet" and check each does what section F says.
+5. Change the number of trucks and the stops per truck, and check the plan follows.
+6. Send a new message to POST /incoming and check it is saved as "Waiting to be read" and appears in GET /state. Send an empty one, and one longer than 2,000 characters, and check both are refused. Send one whose text contains an HTML script tag, then read the page code and check that text could only ever be shown as plain text.
+7. Check the gas and carbon monoxide sample messages carry the fixed wording in the right language, and the urgency emergency.
+8. Check every phone number shown for a message appears in that message's text or its phone box.
+9. Check every quote on every question appears in its message.
+10. Fetch /, /inquiry and /usage and check each loads without an error.
+11. If you can open a browser in your environment, open each screen (Home, Questions, a question after a yes, Trucks, Messages, the job panel) at about 1366 pixels wide and compare it with its picture in kit/design. The web font may not load without the internet, so ignore the typeface. List the differences you can see, largest first. Keep in view the three things kit/3-look.md says must not be built. If you cannot open a browser, say so, and compare from the CSS and the page code instead.
+
+YOUR REPORT
+
+One message, in this shape. Number every item so each can be handed to the builder by itself.
+- BLOCKING: breaks a rule in kit/1-rules.md, loses data, or stops the main loop (a message arrives, is read, a question is asked, the answer re-plans the trucks).
+- SHOULD FIX: wrong against the specification, but the main loop still works.
+- LOOKS DIFFERENT: visible differences from the pictures.
+- NOT TESTED: anything above that you could not check, and why.
+- CHECKED AND FINE: one line each.
+
+For each problem give: the file and line, what is wrong, how you saw it (the step or the command), and what the specification says should happen. Words only.

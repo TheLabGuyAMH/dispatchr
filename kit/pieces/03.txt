@@ -1,0 +1,11 @@
+Piece 3 of 11: the customer's inquiry form, and the Settings panel.
+
+Read kit/1-rules.md and NOTES.md. Then read section G of kit/2-how-it-works.md, and the sections "Inquiry form" and "Settings panel" of kit/4-screens.md. Use the look that is already in the CSS file. Do not open any pictures.
+
+Build:
+1. The inquiry form page at /inquiry. It sends to /incoming.
+2. The Settings panel, opening from "Settings" in the top bar, with the settings saved by the server. "Load the sample morning" and "Look for links again" are shown but switched off for now, each with the note "Coming soon".
+3. POST /clear and the "Clear everything" button. Clearing never touches the record of AI use.
+4. A message sent from the form must show up on the Messages screen by itself within 3 seconds, without a reload. Read the code path once more to be sure it does.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

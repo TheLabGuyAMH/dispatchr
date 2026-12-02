@@ -1,0 +1,13 @@
+Piece 10 of 11: Home and Greenhand's panel.
+
+Read kit/1-rules.md and NOTES.md. Then read the sections "Home" and "Greenhand's panel" of kit/4-screens.md.
+
+The picture kit/design/1-home.png shows the target. Open it with your file tools if you can view pictures. If you cannot, work from the written files alone.
+
+Build, in this order:
+1. Home: the top line and the map of five piles, each pile a button. If the map will not hold together after two tries, build the five tiles in a row that the section describes.
+2. Greenhand's panel: the first line and "Open the question", the lines added when a message is read and when a question is answered, the two chips and their answers, and the small line under the chips. No text box.
+
+All numbers and names come from the state. Call no AI for any of this.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

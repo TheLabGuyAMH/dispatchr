@@ -1,0 +1,15 @@
+Piece 2 of 11: the frame, the Messages screen and the job panel, styled to match the design.
+
+Read kit/1-rules.md and NOTES.md. Then read all of kit/3-look.md, and the sections "Frame", "Messages" and "Job panel" of kit/4-screens.md.
+
+Two pictures show the target: kit/design/6-messages.png (the Messages screen) and kit/design/5-job-panel.png (the job panel). Open them with your file tools if you can view pictures. If you cannot, work from the written files alone and note that in NOTES.md under "Choices made".
+
+Build:
+1. Replace the temporary page at / with the real app: the top bar, the left rail, and Greenhand's panel with its header only, as kit/3-look.md describes. Home, Questions and Trucks show only their title for now.
+2. The Messages screen. The plan does not exist yet, so for now show only the "All" tab, and in the fourth column show the urgency word, or "Set aside" for spam and wrong numbers, or the waiting status.
+3. The job panel, opening from any row. Leave out the "Ends up" field for now.
+4. Put the styles in one CSS file. Keep the screen code in small files, one per screen.
+
+Keep the 3 second refresh. Change the server only where this piece needs it.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

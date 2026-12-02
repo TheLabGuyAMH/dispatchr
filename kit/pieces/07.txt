@@ -1,0 +1,13 @@
+Piece 7 of 11: the plan.
+
+Read kit/1-rules.md and NOTES.md. Then read section F of kit/2-how-it-works.md.
+
+Build:
+1. The plan code, in a file of its own that calls no AI and can be run by checks.js.
+2. The checks that section F lists, added to checks.js.
+3. The plan and the pile counts in GET /state. The plan is worked out again whenever a message is read, a question is answered or undone, or a setting changes.
+4. The "what moved" list for the latest answer, in the state.
+5. The reply's closing line.
+6. On the Messages screen: all five tabs with their counts, and where each message ended up in the fourth column. In the job panel: the "Ends up" field.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

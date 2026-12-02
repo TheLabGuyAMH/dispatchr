@@ -1,0 +1,15 @@
+Piece 6 of 11: the linker and the questions.
+
+Read kit/1-rules.md and NOTES.md. Then read section E of kit/2-how-it-works.md.
+
+Build:
+1. The linker call and its four code checks.
+2. POST /link, and the "Look for links again" button in Settings, now switched on.
+3. The saved questions and answers, and the addresses to answer a question and to undo the latest answer (section G). An answer does not change any plan yet. The plan comes in the next piece.
+4. The count on "Questions" in the left rail: the number of questions with no answer.
+5. For now the Questions screen is a plain list. For each question: its kind, the names, the quotes, who to ask, and the question. No buttons yet.
+6. Add checks to checks.js for the four code checks, using made-up proposals written inside the script.
+
+After this session the script calls POST /link on the real server and expects GET /state to show at least one question within two and a half minutes.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

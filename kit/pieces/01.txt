@@ -1,0 +1,18 @@
+Piece 1 of 11: the server, the incoming address and the reader.
+
+Read kit/1-rules.md and follow it for this whole session. Then read sections A, B, C, G and H of kit/2-how-it-works.md. Do not open any pictures.
+
+If this folder already holds app files from an earlier trial, keep what fits the rules and replace what does not. The kit folder stays as it is.
+
+Build these, and nothing more:
+1. Set-up. A .gitignore as the rules say. Start NOTES.md. A file named .env already exists and holds the key: never open it, never change it.
+2. The server, started with node server.js. It loads the key from .env by itself.
+3. POST /incoming and the saved messages (sections A and B).
+4. The reader (section C), without check 4. Hazards come in a later piece.
+5. The log of every call to Meta (section H: the log file only, not the page).
+6. GET /state (section G: the first bullet).
+7. One temporary page at / with no styling: a text box and a Send button that send to /incoming, and under them a list of every message showing its status and every field of its reading. The list refreshes every 3 seconds. Under the list show, from the log: calls made, tokens in, tokens out and total cost. This page is temporary, so the word rule does not apply to it.
+
+After this session the script sends one real message through /incoming and expects GET /state to show it with the status "Read" within 90 seconds.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

@@ -1,0 +1,15 @@
+Piece 9 of 11: the Questions screen.
+
+Read kit/1-rules.md and NOTES.md. Then read the section "Questions" of kit/4-screens.md, and "Parts used on several screens" in kit/3-look.md.
+
+Three pictures show the target: kit/design/2-question.png (a two-ticket question), kit/design/3-after-yes.png (the screen after a yes) and kit/design/7-three-ticket-question.png (a three-ticket question). Open them with your file tools if you can view pictures. If you cannot, work from the written files alone.
+
+Build the Questions screen exactly as that section says, replacing the plain list:
+1. Asking: the tickets side by side with the dashed green line or bracket and its pill, who to ask, the question, the line saying what a yes will do, the three answer buttons, and Back and Next question.
+2. After a yes, and after a no.
+3. Undo.
+4. The state with no open questions.
+
+If the dashed line with the pill between two tickets will not hold together, put the pill centred above the two tickets instead, and note it in NOTES.md under "Choices made".
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

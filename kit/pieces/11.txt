@@ -1,0 +1,12 @@
+Piece 11 of 11: the record of AI use, the README and a last check.
+
+Read kit/1-rules.md and NOTES.md. Then read section H of kit/2-how-it-works.md.
+
+Build:
+1. The usage page at /usage.
+2. README.md for a stranger. What Dispatchr is, in three sentences. How to run it: Node 18 or later; put a Meta Model API key in a file named .env as EMBER_API_KEY=; run node server.js; open http://localhost:3000; load the sample morning from Settings; open /inquiry in a second window to send a message. How to run node checks.js. Where the record of AI use is kept. What the kit folder is: the owner's written instructions and design pictures that the app was built from.
+   Then a section "What is real and what is not" with exactly these points: the sample messages are fictional; only the web inquiry form is connected, and calls, voicemail, texts and email are not; the app sends nothing by itself, and the owner sends every reply; the AI model reads messages, drafts replies and proposes links, and plain code makes the truck plan; the gas and carbon monoxide wording is fixed text that the model does not write.
+   Then a heading "How this was built" with the single line "To be written by the owner." Write nothing else about how the project was built or which tools were used.
+3. A last check. Search every file that is shown to a user for the banned words in kit/1-rules.md and fix any you find, except on the usage page. Run node checks.js. Then list, in NOTES.md under the heading "Not done", anything in kit/1-rules.md or kit/2-how-it-works.md that the app does not yet do.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

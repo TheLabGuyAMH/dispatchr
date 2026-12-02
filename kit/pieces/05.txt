@@ -1,0 +1,12 @@
+Piece 5 of 11: gas and carbon monoxide messages.
+
+Read kit/1-rules.md and NOTES.md. Then read section D of kit/2-how-it-works.md.
+
+Build:
+1. The hazard check and the fixed wording, exactly as section D says, with the wording in one small file of its own. Copy the wording character for character.
+2. The reader's check 4 now uses it.
+3. In the job panel, a hazard message shows its tag, and the line under the reply reads "Fixed safety wording. You send it. Nothing goes out on its own."
+4. Messages that were read before this piece: apply the hazard check to them once when the server starts, without calling Meta.
+5. Create checks.js if it does not exist, and add these checks: a message containing "huele a gas" gets the Spanish gas wording and the urgency emergency even when the model's hazard field says "none"; a message with no hazard keeps the model's reply.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.
