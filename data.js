@@ -6,7 +6,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const STATE_FILE = path.join(DATA_DIR, "state.json");
 
 function emptyState() {
-  return { messages: [], questions: [], answers: [], nextNumber: 1, version: 1, settings: { dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 } };
+  return { messages: [], questions: [], answers: [], nextNumber: 1, version: 1, settings: { shopName: "Baywater Plumbing & AC", dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 } };
 }
 
 let state = load();
@@ -156,11 +156,14 @@ function setReading(number, reading, status) {
 }
 
 // Saves settings picked by the owner. Only the keys given are changed.
-// trucks 1-8, stopsPerTruck 1-6, dailyLimit a number >= 0.
+// shopName a non-empty string, trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0.
 function setSettings(patch) {
-  for (const k of ["trucks", "stopsPerTruck", "dailyLimit"]) {
+  for (const k of ["shopName", "trucks", "stopsPerTruck", "dailyLimit"]) {
     if (patch[k] === undefined) continue;
-    if (k === "dailyLimit") {
+    if (k === "shopName") {
+      if (typeof patch[k] !== "string" || !patch[k].trim()) return null;
+      state.settings.shopName = patch[k].trim();
+    } else if (k === "dailyLimit") {
       if (typeof patch[k] !== "number" || Number.isNaN(patch[k]) || patch[k] < 0) return null;
       state.settings.dailyLimit = patch[k];
     } else {

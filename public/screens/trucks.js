@@ -61,7 +61,8 @@ window.TrucksScreen = {
           var ticket = h("div", "ticket truck-ticket");
           ticket.setAttribute("tabindex", "0");
           ticket.setAttribute("role", "button");
-          ticket.setAttribute("aria-label", "Open job panel for " + job.name);
+          var ariaName = String(job.name || "unknown").split("unknown").join("No name given");
+          ticket.setAttribute("aria-label", "Open job panel for " + ariaName);
           ticket.style.borderLeftColor = urgencyColors[job.urgency] || "var(--rule)";
 
           ticket.appendChild(h("span", "stop-number", String(s)));

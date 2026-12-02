@@ -166,6 +166,17 @@ function mkJob(n, urgency, name, kind, language) {
   console.log("  before C=" + cBefore.pile + " after C=Truck " + cAfter.truck + " stop " + cAfter.stop + " joined=" + (joined ? joined.name : "none"));
 }
 
+// Plan check for B.3: joining messages from the same customer (case and
+// extra spaces ignored) shows the name once, not "X and X".
+{
+  const msgs = [mkJob(5, "emergency", "Rosa Alvarez"), mkJob(14, "emergency", "rosa  ALVAREZ")];
+  const said = [{ id: "same job:5,14", kind: "same job", messages: [5, 14], quotes: ["t1", "t2"], ask: 5, question: "Same?", answer: "yes" }];
+  const p = plan.buildPlan(msgs, said, { trucks: 2, stopsPerTruck: 3 });
+  const joined = p.jobs.find((j) => j.messages.length === 2);
+  check("plan: joined same customer name shows once", Boolean(joined) && joined.name === "Rosa Alvarez" && joined.tag === "2 messages");
+  console.log("  joined name=" + (joined ? joined.name : "none") + " tag=" + (joined ? joined.tag : "none"));
+}
+
 // Plan check 4: undo puts everything back.
 {
   const msgs = [mkJob(1, "emergency", "A"), mkJob(2, "emergency", "B"), mkJob(3, "same day", "C")];

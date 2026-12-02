@@ -21,12 +21,11 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/screens/home.js` — Home screen: top line and the map of five piles, each a button opening its screen or tab.
 - `public/screens/questions.js` — Questions screen: one open question at a time (tickets, dashed line/bracket and pill, ask line, what a yes does, answer buttons, after yes/no, undo, empty state).
 - `public/screens/trucks.js` — Trucks screen: per-truck rows, tickets with stop numbers, urgency edged, tags, Open slots, click opens job panel.
-- `public/screens/trucks.js` — Trucks screen: title only for now.
 - `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up; `setTab` lets Home open a tab.
 - `public/screens/job-panel.js` — the job panel: fields, hazard Tag, Ends up, what they said, reply with closing line, Text/Call/Copy.
 - `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
 - `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
-- `public/screens/settings.js` — the Settings panel: numbers, sample loader, Clear everything, links, Look for links again.
+- `public/screens/settings.js` — the Settings panel: Shop name, numbers, sample loader, Clear everything, links, Look for links again.
 - `sample/messages.json` — the 23 fictional messages (note + texts with phone box values), shuffled order.
 - `sample/load.js` — the sample loader: sends messages to /incoming one at a time, 500ms apart, sample:true, port from PORT or 3000.
 - `NOTES.md` — this map.
@@ -49,7 +48,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /sample/messages.json` — the 23 fictional messages as JSON (for the Settings button).
 - `POST /incoming` — takes one new message (JSON: text, phone, sample), answers with its number.
 - `GET /state` — whole state as JSON: messages, questions (with answers), plan (ordered jobs with truck/stop/pile), piles (five counts), setAside, endsUp (per message), whatMoved (latest answer), settings, usage totals, version.
-- `POST /settings` — saves settings (JSON: trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0), answers with saved settings.
+- `POST /settings` — saves settings (JSON: shopName, trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0), answers with saved settings.
 - `POST /link` — runs the linker now, answers { ok: true, questions }.
 - `POST /answer` — saves an answer (JSON: id, answer "yes" / "no" / "not-sure"), answers { ok: true, question }.
 - `POST /undo` — takes back the latest answer, answers { ok: true, undone }.
@@ -114,6 +113,7 @@ Map of the project. One line per file, one line per server address, run commands
 
 - Piece 11: the usage page is built on the server in `usage.js` (plain HTML, totals at the top, newest call first), served at `GET /usage`, and `meta.js` now also exports `readLog` for the table. Version 1 shows money at four places and ISO times as stored.
 - Piece 11: banned-word search over every user-shown file (public/ and README.md, plus the README's five real/not points, no emoji found). The only hit is the street name "Lane" in a fictional customer sample message, left as customer data (not app wording), as in earlier pieces. Verified with `node --check` on every changed file, `node checks.js` (all pass), a direct render of the usage page over the stored log (24 calls, totals and table rows correct), and a case-insensitive banned-word scan of public/ and README.md; the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
+- Piece 12: shopName is a setting (default "Baywater Plumbing & AC" in `data.js` and in the saved `data/state.json`); the top bar and the inquiry form (heading line and browser title) show the saved name from `/state`, and the Settings panel has it as its first field. "Demo"/"Fictional" labels are off the screens; the sample channel stays "Sample" and is never shown as a call, text, voicemail or email. The app opens on Home; screens show "No name given" for an unnamed customer; joining messages from the same customer (ignoring case and extra spaces) shows the name once with the "The two messages from ..." lines for messages 5 and 14; Greenhand's new-message line has an "Open the message" button. Verified with `node --check` on every changed file and `node checks.js` (all pass); the live server check was skipped — the sandbox blocks listening sockets.
 
 ## Review round 1
 

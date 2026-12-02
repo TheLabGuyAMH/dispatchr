@@ -31,6 +31,7 @@ function replyWithClosing(reading, pile) {
   return draft + " " + line;
 }
 function urgencyOf(reading) { return RANK[reading && reading.urgency] === undefined ? "same day" : reading.urgency; }
+function normName(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
 // buildPlan(messages, questions, settings) -> { jobs, setAside, byNumber, piles }
 // jobs: ordered, with truck/stop/pile. byNumber: number ->
 // { jobIndex, pile, truck, stop, isNew, closingLine, fullReply }.
@@ -82,9 +83,11 @@ function buildPlan(messages, questions, settings) {
       const v = p.reading.place;
       if (v && v !== "unknown") { place = v; break; }
     }
+    const names = parts.map((p) => p.reading.name || "unknown");
+    const sameName = names.length > 1 && names.every((n) => normName(n) === normName(names[0]));
     raw.push({
       messages: numbers,
-      name: parts.map((p) => p.reading.name || "unknown").join(" and ") || "unknown",
+      name: sameName ? names[0] : (names.join(" and ") || "unknown"),
       urgency: urgencyOf(urgent.reading),
       problem: urgent.reading.problem || "",
       place,

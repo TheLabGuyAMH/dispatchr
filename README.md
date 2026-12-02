@@ -1,6 +1,6 @@
 # Dispatchr
 
-Dispatchr is a web app for the owner of a small plumbing and air-conditioning shop, demo name Demo Plumbing & AC. Customer messages from the web inquiry form are read by an AI model that fills in a ticket and drafts a reply for the owner. Plain code then puts the jobs on today's trucks, and the owner answers yes-or-no questions about messages that look like the same job before anything is joined.
+Dispatchr is a web app for the owner of a small plumbing and air-conditioning shop. Customer messages from the web inquiry form are read by an AI model that fills in a ticket and drafts a reply for the owner. Plain code then puts the jobs on today's trucks, and the owner answers yes-or-no questions about messages that look like the same job before anything is joined.
 
 ## How to run it
 
@@ -25,7 +25,7 @@ The `kit/` folder holds the owner's written instructions and design pictures tha
 
 ## What is real and what is not
 
-- The sample messages are fictional.
+- the sample messages, and the shop name the app starts with, are fictional.
 - Only the web inquiry form is connected. Calls, voicemail, texts and email are not connected.
 - The app sends nothing by itself. The owner sends every reply.
 - The AI model reads messages, drafts replies and proposes links. Plain code makes the truck plan.

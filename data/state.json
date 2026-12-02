@@ -510,6 +510,7 @@
   "settings": {
     "dailyLimit": 0.5,
     "trucks": 2,
-    "stopsPerTruck": 3
+    "stopsPerTruck": 3,
+    "shopName": "Baywater Plumbing & AC"
   }
 }

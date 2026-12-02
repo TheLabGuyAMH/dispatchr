@@ -1,7 +1,7 @@
 // Dispatchr app frame: top bar, left rail, work area, Greenhand header.
 // Refreshes the 3 second data every 3 seconds.
 (function () {
-  var currentScreen = "messages";
+  var currentScreen = "home";
   var appState = null;
   var lastVersion = null;
   var workEl = document.getElementById("work");
@@ -15,8 +15,8 @@
   };
 
   function renderChrome() {
-    var hasSample = (appState.messages || []).some(function (m) { return m.channel === "Sample"; });
-    document.getElementById("sampleNote").hidden = !hasSample;
+    var shopEl = document.getElementById("shopName");
+    if (shopEl) shopEl.textContent = (appState.settings && appState.settings.shopName) || "Baywater Plumbing & AC";
     var q = document.getElementById("qCount");
     var n = (appState.questions || []).filter(function (x) { return x.answer == null || x.answer === "not-sure"; }).length;
     q.hidden = n === 0;

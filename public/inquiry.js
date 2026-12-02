@@ -1,5 +1,13 @@
 // The customer's inquiry form at /inquiry. Sends one message to /incoming.
 (function () {
+  fetch("/state").then(function (r) { return r.json(); }).then(function (s) {
+    var name = s && s.settings && s.settings.shopName;
+    if (name) {
+      document.title = "Request service — " + name;
+      var shop = document.querySelector(".inq-shop");
+      if (shop) shop.textContent = name;
+    }
+  }).catch(function () {});
   var form = document.getElementById("inqForm");
   var done = document.getElementById("inqDone");
   var err = document.getElementById("inqError");

@@ -1,12 +1,12 @@
 // Settings panel: opens from "Settings" in the top bar. Fields save to the
-// server through POST /settings. Sample morning loads 23 fictional messages.
+// server through POST /settings. Sample morning loads the sample messages.
 window.SettingsPanel = {
   toggle: function (root, state, refresh) {
     if (root.firstChild) {
       root.innerHTML = "";
       return;
     }
-    var settings = (state && state.settings) || { dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 };
+    var settings = (state && state.settings) || { shopName: "Baywater Plumbing & AC", dailyLimit: 0.5, trucks: 2, stopsPerTruck: 3 };
 
     function h(tag, cls, text) {
       var el = document.createElement(tag);
@@ -59,13 +59,50 @@ window.SettingsPanel = {
       return wrap;
     }
 
+    function textField(label, key, value) {
+      var wrap = h("div", "set-field");
+      var lab = h("label", "set-label", label);
+      var input = h("input", "set-input");
+      input.type = "text";
+      input.value = value;
+      input.setAttribute("id", "set-" + key);
+      lab.htmlFor = "set-" + key;
+      input.addEventListener("change", function () {
+        var body = {};
+        body[key] = input.value;
+        fetch("/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        })
+          .then(function (resp) {
+            return resp.json().then(function (json) { return { ok: resp.ok, json: json }; });
+          })
+          .then(function (result) {
+            if (result.ok) {
+              input.value = result.json[key];
+              refresh();
+            } else {
+              input.value = settings[key];
+            }
+          })
+          .catch(function () {
+            input.value = settings[key];
+          });
+      });
+      wrap.appendChild(lab);
+      wrap.appendChild(input);
+      return wrap;
+    }
+
+    panel.appendChild(textField("Shop name", "shopName", settings.shopName || "Baywater Plumbing & AC"));
     panel.appendChild(numberField("Trucks today", "trucks", settings.trucks, 1, 8));
     panel.appendChild(numberField("Stops per truck", "stopsPerTruck", settings.stopsPerTruck, 1, 6));
     panel.appendChild(numberField("Daily limit for AI use, in dollars", "dailyLimit", settings.dailyLimit, 0, "", "0.05"));
 
     var sampleBtn = h("button", "btn btn-light set-btn", "Load the sample morning");
     panel.appendChild(sampleBtn);
-    panel.appendChild(h("p", "set-note", "23 fictional messages. They arrive one at a time."));
+    panel.appendChild(h("p", "set-note", "23 sample messages. They arrive one at a time."));
     var sampleStatus = h("p", "set-note", "");
     panel.appendChild(sampleStatus);
 

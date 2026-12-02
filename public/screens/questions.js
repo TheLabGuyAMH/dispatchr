@@ -50,6 +50,21 @@ window.QuestionsScreen = (function () {
     return name === "No name given" ? name : String(name).split(" ")[0];
   }
 
+  function cleanName(s) {
+    return String(s || "").split("unknown").join("No name given");
+  }
+
+  function normName(s) {
+    return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function sameNameOf(state, nums) {
+    if (!nums || nums.length < 2) return null;
+    var names = nums.map(function (n) { return nameOf(state, n); });
+    var ok = names.every(function (n) { return normName(n) === normName(names[0]); });
+    return ok ? names[0] : null;
+  }
+
   function handMark() {
     var s = h("span", "q-hand");
     s.innerHTML = '<svg class="hand-22" aria-hidden="true"><use href="#hand"></use></svg>';
@@ -145,7 +160,7 @@ window.QuestionsScreen = (function () {
     if (!moved.length) return "If yes: they become one stop.";
     var who = sameName ? "they" : names.join(" and ");
     var gainer = moved.filter(function (job) { return job.pile === "On trucks" && job.job.pile !== "On trucks"; })[0] || moved[0];
-    var gName = firstName(String(gainer.name || "").replace("unknown", "No name given"));
+    var gName = firstName(cleanName(gainer.name));
     if (gName === "No name given") gName = "a waiting job";
     if (gainer.pile === "On trucks" && gainer.job.pile !== "On trucks") {
       return "If yes: " + who + " become one stop, and " + gName + " gets the open spot on Truck " + gainer.truck + ".";
@@ -286,8 +301,12 @@ window.QuestionsScreen = (function () {
   function renderAfterYes(work, state, q) {
     countLine(work, state, q);
     var job = joinedJob(state, q);
-    var joinedName = job ? String(job.name || "").replace("unknown", "No name given") : (q.messages || []).map(function (n) { return nameOf(state, n); }).join(" and ");
-    work.appendChild(h("h2", "q-after-title", joinedName + " are now one job"));
+    var joinedName = job ? cleanName(job.name) : (q.messages || []).map(function (n) { return nameOf(state, n); }).join(" and ");
+    var same = sameNameOf(state, q.messages || []);
+    var count = (q.messages || []).length;
+    var countWord = count === 2 ? "two" : String(count);
+    var heading = same ? "The " + countWord + " messages from " + same + " are now one job" : joinedName + " are now one job";
+    work.appendChild(h("h2", "q-after-title", heading));
     var t = h("div", "ticket q-joined");
     if (job) {
       t.style.borderLeftColor = URGENCY[job.urgency] || "var(--rule)";
@@ -316,7 +335,7 @@ window.QuestionsScreen = (function () {
       line.appendChild(document.createTextNode(" Here is what moved:"));
       col.appendChild(line);
       var ul = h("ul", "q-moved");
-      moved.forEach(function (s) { ul.appendChild(h("li", "", s)); });
+      moved.forEach(function (s) { ul.appendChild(h("li", "", cleanName(s))); });
       col.appendChild(ul);
     }
     wrap.appendChild(col);

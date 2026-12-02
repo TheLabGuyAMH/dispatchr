@@ -31,14 +31,30 @@ window.Greenhand = (function () {
     record.scrollTop = record.scrollHeight;
   }
 
-  function greenhand(lines, withButton) {
+  function openJobPanel(number) {
+    var msg = null;
+    var msgs = (latest && latest.messages) || [];
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].number === number) { msg = msgs[i]; break; }
+    }
+    if (msg && window.JobPanel) {
+      window.JobPanel.show(document.getElementById("panelRoot"), msg, latest);
+    }
+  }
+
+  function greenhand(lines, withButton, openMessage) {
     var entry = h("div", "gh-entry");
     entry.appendChild(hand16());
     var col = h("div", "gh-line-col");
     (Array.isArray(lines) ? lines : [lines]).forEach(function (t) {
       col.appendChild(h("p", "gh-line", t));
     });
-    if (withButton) {
+    if (typeof openMessage === "number") {
+      var mb = h("button", "btn btn-light btn-small gh-open", "Open the message");
+      mb.setAttribute("type", "button");
+      mb.addEventListener("click", function () { openJobPanel(openMessage); });
+      col.appendChild(mb);
+    } else if (withButton) {
       var b = h("button", "btn btn-green btn-small gh-open", "Open the question");
       b.setAttribute("type", "button");
       b.addEventListener("click", function () {
@@ -84,6 +100,17 @@ window.Greenhand = (function () {
     return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
   }
 
+  function normName(s) {
+    return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function sameNameOf(state, nums) {
+    if (!nums || nums.length < 2) return null;
+    var names = (nums || []).map(function (n) { return nameOf(state, n); });
+    var ok = names.every(function (n) { return normName(n) === normName(names[0]); });
+    return ok ? names[0] : null;
+  }
+
   function openingLine(state) {
     var messages = (state && state.messages) || [];
     var questions = (state && state.questions) || [];
@@ -98,7 +125,11 @@ window.Greenhand = (function () {
       var names = joinedNames((q.messages || []).map(function (n) { return nameOf(state, n); }));
       var suffix = q.kind === "same cause" ? "share the same cause" : "are the same job";
       var lead = open.length === 1 ? "1 question needs you." : open.length + " questions need you.";
-      greenhand(lead + " The first is whether " + names + " " + suffix + ".", true);
+      var same = sameNameOf(state, q.messages || []);
+      var count = (q.messages || []).length;
+      var countWord = count === 2 ? "two" : String(count);
+      var who = same ? "the " + countWord + " messages from " + same : names;
+      greenhand(lead + " The first is whether " + who + " " + suffix + ".", true);
       return;
     }
     var onTrucks = plan.filter(function (j) { return j.pile === "On trucks"; }).length;
@@ -121,7 +152,11 @@ window.Greenhand = (function () {
         if ((plan[i].messages || []).indexOf((q.messages || [])[0]) !== -1) { job = plan[i]; break; }
       }
       var joined = job ? cleanName(job.name) : joinedNames((q.messages || []).map(function (n) { return nameOf(state, n); }));
-      parts.push(joined + " are now one job.");
+      var same = sameNameOf(state, q.messages || []);
+      var count = (q.messages || []).length;
+      var countWord = count === 2 ? "two" : String(count);
+      var heading = same ? "The " + countWord + " messages from " + same + " are now one job." : joined + " are now one job.";
+      parts.push(heading);
     } else if (q.answer === "yes") {
       parts.push("Marked as the same cause.");
     } else if (q.answer === "no") {
@@ -221,7 +256,7 @@ window.Greenhand = (function () {
       var nowRead = m.status === "Read";
       var wasRead = before === "Read";
       if (!wasRead && nowRead && m.reading) {
-        greenhand("New message from " + firstName(nameOf(state, m.number)) + ": " + (m.reading.problem || "") + ".");
+        greenhand("New message from " + firstName(nameOf(state, m.number)) + ": " + (m.reading.problem || "") + ".", false, m.number);
       }
     });
     snapshot(state);
