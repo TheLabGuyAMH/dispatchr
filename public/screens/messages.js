@@ -48,6 +48,8 @@ window.MessagesScreen = (function () {
         if (e.isNew) t += " (New)";
         return { text: t, cls: "end-urgency" };
       }
+      if (e.pile === "Urgent replies waiting") return { text: e.pile, cls: "end-urgent" };
+      if (e.pile === "Not today") return { text: e.pile, cls: "end-nottoday" };
       return { text: e.pile, cls: "end-urgency" };
     }
     var r = m.reading;

@@ -12,19 +12,45 @@ function emptyState() {
 let state = load();
 
 function load() {
+  let raw;
   try {
-    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+    raw = fs.readFileSync(STATE_FILE, "utf8");
+  } catch (e) {
+    // No saved file at all: a fresh start. Any other read failure is a fault.
+    if (e.code === "ENOENT") return emptyState();
+    throw e;
+  }
+  try {
+    const parsed = JSON.parse(raw);
     const base = emptyState();
     return { ...base, ...parsed, settings: { ...base.settings, ...(parsed.settings || {}) } };
   } catch (e) {
-    return emptyState();
+    // A damaged file is not a fresh start: recover the last good backup when
+    // there is one, and otherwise fail loudly instead of wiping saved data.
+    try {
+      const parsed = JSON.parse(fs.readFileSync(STATE_FILE + ".bak", "utf8"));
+      const base = emptyState();
+      console.log("State file is damaged; recovered from the last good backup.");
+      return { ...base, ...parsed, settings: { ...base.settings, ...(parsed.settings || {}) } };
+    } catch (bakErr) {
+      throw new Error("State file is damaged and no good backup is available. Starting would wipe saved messages.");
+    }
   }
 }
 
 function save() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   state.version += 1;
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  const json = JSON.stringify(state, null, 2);
+  // Write to a temporary file first, then rename over the saved file, so an
+  // interrupted write never replaces the last good state.
+  fs.writeFileSync(STATE_FILE + ".tmp", json);
+  fs.renameSync(STATE_FILE + ".tmp", STATE_FILE);
+  try {
+    fs.writeFileSync(STATE_FILE + ".bak", json);
+  } catch (e) {
+    // The backup is a safety copy; the saved file itself is already written.
+  }
 }
 
 function getState() {

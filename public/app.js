@@ -18,7 +18,7 @@
     var hasSample = (appState.messages || []).some(function (m) { return m.channel === "Sample"; });
     document.getElementById("sampleNote").hidden = !hasSample;
     var q = document.getElementById("qCount");
-    var n = (appState.questions || []).filter(function (x) { return x.answer == null; }).length;
+    var n = (appState.questions || []).filter(function (x) { return x.answer == null || x.answer === "not-sure"; }).length;
     q.hidden = n === 0;
     q.textContent = n;
     document.querySelectorAll(".rail-item").forEach(function (b) {

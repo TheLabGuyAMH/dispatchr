@@ -73,6 +73,14 @@ function todayCost() {
   return sum;
 }
 
+// Hides the key from any text before it is printed or logged, in case the
+// service echoes it back in an error. The diagnostic itself is kept.
+function mask(text) {
+  const key = process.env.EMBER_API_KEY;
+  if (!key || !text) return text;
+  return String(text).split(key).join("[key hidden]");
+}
+
 // One call to Meta. Never throws: returns { ok, content, error, tokensIn, tokensOut }.
 async function callModel(purpose, numbers, messages, schema) {
   const entry = { purpose, numbers, tokensIn: 0, tokensOut: 0, cost: 0, ok: false };
@@ -96,10 +104,10 @@ async function callModel(purpose, numbers, messages, schema) {
     });
     const body = await res.text();
     if (!res.ok) {
-      entry.error = body;
-      console.log(purpose, "error: " + body);
+      entry.error = mask(body);
+      console.log(purpose, "error: " + mask(body));
       logCall(entry);
-      return { ok: false, error: body };
+      return { ok: false, error: entry.error };
     }
     const parsed = JSON.parse(body);
     const usage = parsed.usage || {};
@@ -111,10 +119,10 @@ async function callModel(purpose, numbers, messages, schema) {
     logCall(entry);
     return { ok: true, content: parsed.choices[0].message.content, tokensIn: entry.tokensIn, tokensOut: entry.tokensOut };
   } catch (e) {
-    entry.error = e.message;
-    console.log(purpose, "error: " + e.message);
+    entry.error = mask(e.message);
+    console.log(purpose, "error: " + mask(e.message));
     logCall(entry);
-    return { ok: false, error: e.message };
+    return { ok: false, error: entry.error };
   } finally {
     clearTimeout(timer);
   }

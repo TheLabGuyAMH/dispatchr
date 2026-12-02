@@ -55,6 +55,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .end-aside { background: var(--aside); border: 1px solid var(--aside); }
 .end-waiting { background: var(--paper); border: 1px dashed var(--rule); }
 .end-failed { background: var(--paper); border: 1px solid var(--emergency); }
+.end-urgent { background: var(--canary); border: 1px solid var(--canary-edge); }
+.end-nottoday { background: var(--pink); border: 1px solid var(--pink-edge); }
 .greenhand { width: 340px; background: var(--paper); border-left: 1px solid var(--rule); flex: none; display: flex; flex-direction: column; }
 .gh-header { display: flex; gap: 10px; align-items: center; padding: 14px; border-bottom: 1px solid var(--rule); }
 .gh-title { font-size: 17px; font-weight: 700; }
@@ -140,13 +142,13 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .truck-title { font-size: 20px; font-weight: 700; margin: 0; }
 .truck-stops-label { font-size: 13px; color: var(--ink-2); margin: 2px 0 0; }
 .truck-stops-list { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
-.truck-ticket { width: 200px; flex: none; padding: 10px 12px; display: flex; gap: 10px; cursor: pointer; }
+.truck-ticket { width: 190px; flex: none; padding: 10px 12px; display: flex; gap: 10px; cursor: pointer; }
 .truck-ticket:hover { background: var(--panel); }
 .stop-number { font-size: 28px; font-weight: 700; color: var(--ink-2); line-height: 1.1; flex: none; width: 26px; text-align: center; }
 .ticket-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ticket-urgency { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; }
 .ticket-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.truck-open { width: 200px; flex: none; border: 1px dashed var(--rule); border-radius: 4px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
+.truck-open { width: 190px; flex: none; border: 1px dashed var(--rule); border-radius: 4px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
 .truck-open-text { font-size: 13px; }
 /* Questions screen */
 .q-count { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 12px; }
@@ -154,7 +156,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .q-tickets { display: flex; gap: 14px; align-items: stretch; }
 .q-ticket { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .q-ticket .jp-quote { margin: 8px 0 0; }
-.q-link { flex: none; width: 90px; align-self: center; border-top: 2px dashed var(--hand); position: relative; display: flex; justify-content: center; }
+.q-link { flex: none; width: 90px; align-self: center; border-top: 2px dashed var(--hand); position: relative; display: flex; justify-content: center; margin: 0 -14px; }
 .q-pill { background: var(--hand-soft); color: var(--hand); border: 2px solid var(--hand); font-size: 15px; font-weight: 700; border-radius: 999px; padding: 4px 14px; white-space: nowrap; position: relative; top: 0; }
 .q-link .q-pill { margin-top: -14px; }
 .q-bracket { border-top: 2px dashed var(--hand); border-left: 2px dashed var(--hand); border-right: 2px dashed var(--hand); display: flex; justify-content: center; padding-top: 0; margin-bottom: 14px; }

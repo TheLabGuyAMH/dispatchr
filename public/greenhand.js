@@ -18,7 +18,8 @@ window.Greenhand = (function () {
   }
 
   function hand16() {
-    var s = h("svg", "gh-hand", '<use href="#hand"></use>');
+    var s = h("svg", "gh-hand");
+    s.innerHTML = '<use href="#hand"></use>';
     return s;
   }
 
@@ -87,7 +88,7 @@ window.Greenhand = (function () {
       greenhand("No messages yet. I will sort them as they come in.");
       return;
     }
-    var open = questions.filter(function (q) { return q.answer == null; });
+    var open = questions.filter(function (q) { return q.answer == null || q.answer === "not-sure"; });
     if (open.length) {
       var q = open[0];
       var names = joinedNames((q.messages || []).map(function (n) { return nameOf(state, n); }));
@@ -125,7 +126,7 @@ window.Greenhand = (function () {
       parts.push("Left open.");
     }
     moved.forEach(function (s) { parts.push(cleanName(s)); });
-    var openLeft = ((state && state.questions) || []).filter(function (x) { return x.answer == null; }).length;
+    var openLeft = ((state && state.questions) || []).filter(function (x) { return x.answer == null || x.answer === "not-sure"; }).length;
     parts.push(openLeft + " questions left.");
     greenhand(parts.join(" "));
   }

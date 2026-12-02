@@ -54,10 +54,13 @@ function recomputeMoved(before, after) {
 }
 
 // One reader at a time, in order. Stops when NO_AI=1 or the daily cost limit is reached.
+// The linker is scheduled only when this run actually read something, so a
+// start with fully read saved data makes no paid linker call.
 let pumping = false;
 async function pump() {
   if (pumping) return;
   pumping = true;
+  let readAny = false;
   try {
     for (;;) {
       const msg = store.getMessages().find((m) => m.status === "Waiting to be read");
@@ -65,13 +68,14 @@ async function pump() {
       if (process.env.NO_AI === "1") break;
       if (meta.todayCost() >= store.getState().settings.dailyLimit) break;
       await reader.readOne(msg);
+      if (msg.status !== "Waiting to be read") readAny = true;
       refreshPlan();
     }
   } catch (e) {
     console.log("queue error: " + e.message);
   } finally {
     pumping = false;
-    if (process.env.NO_AI !== "1") linker.schedule();
+    if (readAny && process.env.NO_AI !== "1") linker.schedule();
   }
 }
 
@@ -290,5 +294,4 @@ recheckStored();
 server.listen(PORT, "127.0.0.1", () => {
   console.log("Dispatchr listening on 127.0.0.1:" + PORT);
   pump();
-  if (process.env.NO_AI !== "1") linker.schedule();
 });

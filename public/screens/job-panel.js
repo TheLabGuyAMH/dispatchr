@@ -129,7 +129,31 @@ window.JobPanel = (function () {
     panel.appendChild(fields);
 
     panel.appendChild(h("p", "jp-heading", "What they said"));
-    panel.appendChild(h("p", "jp-said", msg.text || ""));
+    var joined = [];
+    if (state && Array.isArray(state.plan)) {
+      var found = null;
+      for (var pi = 0; pi < state.plan.length; pi++) {
+        if ((state.plan[pi].messages || []).indexOf(msg.number) !== -1) { found = state.plan[pi]; break; }
+      }
+      if (found && (found.messages || []).length > 1) {
+        var allMessages = state.messages || [];
+        for (var mi = 0; mi < found.messages.length; mi++) {
+          for (var mj = 0; mj < allMessages.length; mj++) {
+            if (allMessages[mj].number === found.messages[mi]) { joined.push(allMessages[mj]); break; }
+          }
+        }
+      }
+    }
+    if (joined.length > 1) {
+      joined.forEach(function (m2) {
+        var r2 = m2.reading;
+        var sender = r2 && r2.name && r2.name !== "unknown" ? r2.name : "No name given";
+        panel.appendChild(h("p", "jp-heading", sender));
+        panel.appendChild(h("p", "jp-said", m2.text || ""));
+      });
+    } else {
+      panel.appendChild(h("p", "jp-said", msg.text || ""));
+    }
     panel.appendChild(h("p", "jp-heading", "Reply ready to send"));
     panel.appendChild(h("p", "jp-quote", reply || "No reply yet."));
     if (reply) {

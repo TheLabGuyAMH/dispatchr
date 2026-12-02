@@ -13,7 +13,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `meta.js` — calls to Meta, the usage log, the daily cost limit.
 - `usage.js` — the record of AI use (section H): the plain page at /usage with the totals at the top and a table of calls.
 - `README.md` — the stranger's readme: what Dispatchr is, how to run it, the checks, the record of AI use, the kit folder, what is real and what is not.
-- `data.js` — saved messages, questions, answers and settings in the data folder as JSON.
+- `data.js` — saved messages, questions, answers and settings in the data folder as JSON (temp file plus rename with a .bak backup).
 - `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
 - `public/style.css` — all the styles in one file, kit colours as named variables.
 - `public/app.js` — the frame: 3 second refresh, rail switching, Questions count (no answer), job panel open/close, Escape key, feeds each /state to Greenhand.
@@ -114,6 +114,23 @@ Map of the project. One line per file, one line per server address, run commands
 
 - Piece 11: the usage page is built on the server in `usage.js` (plain HTML, totals at the top, newest call first), served at `GET /usage`, and `meta.js` now also exports `readLog` for the table. Version 1 shows money at four places and ISO times as stored.
 - Piece 11: banned-word search over every user-shown file (public/ and README.md, plus the README's five real/not points, no emoji found). The only hit is the street name "Lane" in a fictional customer sample message, left as customer data (not app wording), as in earlier pieces. Verified with `node --check` on every changed file, `node checks.js` (all pass), a direct render of the usage page over the stored log (24 calls, totals and table rows correct), and a case-insensitive banned-word scan of public/ and README.md; the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
+
+## Review round 1
+
+- 1. fixed — an aborted read (no answer) now gets the same one retry as invalid JSON, so a single provider timeout no longer drops the message straight to Could not be read; verified offline (abort then success reads as Read). Dana's original abort was one provider-side timeout past the 20-second limit; no local cause was reproduced and no paid test was run, so a repeated slow provider answer would still end as Could not be read.
+- 2. fixed — the daily limit is now checked before every reader call, so the retry waits instead of spending past the limit.
+- 3. fixed — the Could not be read fallback now passes the hazard check, so gas or carbon monoxide words still get emergency, the hazard tag and the fixed safety wording.
+- 4. not a fault — the four piles are defined only for read messages (spam, job, urgency and reply all need a reading); the kit gives Waiting to be read its own status and box, so counting an unread message in a pile would invent an urgency or claim its reply is ready, and the Piece 7 choice already records it this way (§F.6 read as read messages).
+- 5. fixed — Not sure yet now counts as open and stays in Questions Back/Next navigation (plan count, Questions screen, Home count, rail badge and Greenhand).
+- 6. fixed — truck stop tickets narrowed to 190 wide, so 3 stops fit side by side at 1366 pixels (594 of 609).
+- 7. fixed — provider errors are still printed and logged verbatim except the key itself, which is masked before printing or writing.
+- 8. fixed — the job panel now shows every joined original, each with its sender name above it.
+- 9. fixed — the linker now schedules only after a read in this run, so a start with fully read saved data makes no idle paid call; Look for links again still runs on demand.
+- 10. fixed — saved data is written to a temporary file and renamed with a .bak backup; a damaged main file recovers the backup, and a damaged file with no backup fails loudly instead of starting as an empty morning.
+- 11. fixed — changing stop position no longer adds the New tag; only gaining a truck does.
+- 12. fixed — Greenhand's 16-pixel hand is inserted as an element instead of text, so no markup prints over the lines.
+- 13. fixed — Messages Not today is pink and Urgent replies waiting is canary, instead of both paper.
+- 14. fixed — the two-ticket dashed line now reaches from ticket to ticket by cancelling the flex gaps.
 
 ## Not done
 

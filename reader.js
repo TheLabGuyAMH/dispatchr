@@ -71,10 +71,14 @@ function buildMessages(message) {
 // Reads one message and stores its reading. Returns when done.
 async function readOne(message) {
   // Check 1: valid JSON with every field. Fail once and call again; fail twice and give up.
+  // A call that never answered (for example an abort) is no answer at all, so it
+  // gets the same one retry. The daily limit is checked before every call, so
+  // a retry that would cross the limit leaves the message waiting.
   let reading = null;
   for (let attempt = 0; attempt < 2 && !reading; attempt++) {
+    if (meta.todayCost() >= store.getState().settings.dailyLimit) return;
     const result = await meta.callModel("read", [message.number], buildMessages(message), SCHEMA);
-    if (!result.ok) break;
+    if (!result.ok) continue;
     try {
       const parsed = JSON.parse(result.content);
       const missing = SCHEMA.required.some((f) => !(f in parsed));
@@ -84,7 +88,9 @@ async function readOne(message) {
     }
   }
   if (!reading) {
-    store.setReading(message.number, { ...FALLBACK }, "Could not be read");
+    const fallback = { ...FALLBACK };
+    hazard.applyHazard(fallback, message.text);
+    store.setReading(message.number, fallback, "Could not be read");
     return;
   }
   // Checks 2, 3, 4 and 5.

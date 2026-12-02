@@ -191,13 +191,15 @@ window.QuestionsScreen = (function () {
     }
   }
 
+  function isOpen(q) { return q && (q.answer == null || q.answer === "not-sure"); }
+
   function nextOpenId(state, afterIdx) {
     var all = state.questions || [];
     for (var i = afterIdx + 1; i < all.length; i++) {
-      if (all[i].answer == null) return all[i].id;
+      if (isOpen(all[i])) return all[i].id;
     }
     for (var j = 0; j < all.length; j++) {
-      if (all[j].answer == null) return all[j].id;
+      if (isOpen(all[j])) return all[j].id;
     }
     return null;
   }
@@ -252,12 +254,12 @@ window.QuestionsScreen = (function () {
     work.appendChild(row);
     var nav = h("div", "q-nav");
     if (openIdx > 0) nav.appendChild(btn("Back", "btn-light btn-small", function () {
-      var open = (savedState.questions || []).filter(function (x) { return x.answer == null; });
+      var open = (savedState.questions || []).filter(function (x) { return isOpen(x); });
       currentId = open[openIdx - 1].id;
       rerender();
     }));
     if (openIdx < openCount - 1) nav.appendChild(btn("Next question", "btn-light btn-small", function () {
-      var open = (savedState.questions || []).filter(function (x) { return x.answer == null; });
+      var open = (savedState.questions || []).filter(function (x) { return isOpen(x); });
       currentId = open[openIdx + 1].id;
       rerender();
     }));
@@ -357,7 +359,7 @@ window.QuestionsScreen = (function () {
       else if (answeredView.answer === "yes") { renderAfterYes(work, state, av); return; }
       else { renderAfterNo(work, state, av); return; }
     }
-    var open = questions.filter(function (x) { return x.answer == null; });
+    var open = questions.filter(function (x) { return isOpen(x); });
     if (!open.length) { renderEmpty(work); return; }
     var cur = null;
     var openIdx = 0;

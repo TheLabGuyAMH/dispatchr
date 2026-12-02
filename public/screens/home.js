@@ -21,7 +21,7 @@ window.HomeScreen = {
     var settings = s.settings || {};
     var trucksToday = Number.isInteger(settings.trucks) && settings.trucks >= 1 ? settings.trucks : 2;
     var total = messages.length;
-    var openCount = questions.filter(function (q) { return q.answer == null; }).length;
+    var openCount = questions.filter(function (q) { return q.answer == null || q.answer === "not-sure"; }).length;
 
     function go(screen, tab) {
       if (tab && window.MessagesScreen && window.MessagesScreen.setTab) {

@@ -136,7 +136,7 @@ function buildPlan(messages, questions, settings) {
     "Urgent replies waiting": sum("Urgent replies waiting"),
     "Not today": sum("Not today"),
     "Set aside": aside.length,
-    "Need your answer": qs.filter((q) => q && q.answer == null).length,
+    "Need your answer": qs.filter((q) => q && (q.answer == null || q.answer === "not-sure")).length,
   };
   return { jobs, setAside: aside, byNumber, piles };
 }
@@ -159,8 +159,8 @@ function comparePlans(before, after) {
     } else if (hasTruck && hadTruck) {
       const sameStop = locs.some((l) => l && l.pile === "On trucks" && l.truck === job.truck && l.stop === job.stop);
       if (!sameStop) {
+        // Already on a truck and only changed position: moved, but not New.
         moved.push(job.name + " moved to Truck " + job.truck + ", stop " + job.stop + ".");
-        newKeys.add(key);
       }
     } else if (!hasTruck && hadTruck) {
       moved.push(job.name + " no longer has a truck.");
