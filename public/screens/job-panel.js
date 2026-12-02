@@ -1,4 +1,4 @@
-// Job panel: opens over the right side. No "Ends up" field for now.
+// Job panel: opens over the right side. No destination field for now.
 window.JobPanel = {
   show: function (root, msg) {
     function h(tag, cls, text) {
