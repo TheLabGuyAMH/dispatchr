@@ -124,6 +124,29 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .set-note { font-size: 13px; color: var(--ink-2); margin: 6px 0 4px; }
 .set-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .set-links a { font-size: 13px; color: var(--ink-2); }
+/* Ticket (shared) */
+.ticket { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; border-left: 6px solid var(--rule); }
+.ticket-name { font-size: 17px; font-weight: 700; }
+.ticket-job { font-size: 15px; }
+.ticket-place { font-size: 13px; color: var(--ink-2); }
+.ticket-urgency { font-size: 13px; font-weight: 600; }
+.tag-pill { background: var(--aside); color: var(--ink); font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; display: inline-flex; align-items: center; line-height: 1.2; }
+.tag-new { background: var(--hand); color: var(--paper); }
+
+/* Trucks screen */
+.truck-row { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; display: flex; gap: 18px; align-items: flex-start; }
+.truck-head { width: 120px; flex: none; padding-top: 10px; }
+.truck-title { font-size: 20px; font-weight: 700; margin: 0; }
+.truck-stops-label { font-size: 13px; color: var(--ink-2); margin: 2px 0 0; }
+.truck-stops-list { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
+.truck-ticket { width: 200px; flex: none; padding: 10px 12px; display: flex; gap: 10px; cursor: pointer; }
+.truck-ticket:hover { background: var(--panel); }
+.stop-number { font-size: 28px; font-weight: 700; color: var(--ink-2); line-height: 1.1; flex: none; width: 26px; text-align: center; }
+.ticket-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ticket-urgency { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; }
+.ticket-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.truck-open { width: 200px; flex: none; border: 1px dashed var(--rule); border-radius: 4px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; color: var(--ink-2); }
+.truck-open-text { font-size: 13px; }
 /* Questions screen */
 .q-list { display: flex; flex-direction: column; gap: 14px; }
 .q-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }

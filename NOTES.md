@@ -17,6 +17,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/app.js` — the frame: 3 second refresh, rail switching, Questions count (no answer), job panel open/close, Escape key.
 - `public/screens/home.js` — Home screen: title only for now.
 - `public/screens/questions.js` — Questions screen: plain list (kind, names, quotes, who to ask, question).
+- `public/screens/trucks.js` — Trucks screen: per-truck rows, tickets with stop numbers, urgency edged, tags, Open slots, click opens job panel.
 - `public/screens/trucks.js` — Trucks screen: title only for now.
 - `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up.
 - `public/screens/job-panel.js` — the job panel: fields, hazard Tag, Ends up, what they said, reply with closing line, Text/Call/Copy.
@@ -93,5 +94,6 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 7: the reply draft stored on the reading is unchanged; the plan adds the closing line by current pile and each message's own language (`endsUp.fullReply`/`closingLine`), with no closing for hazard replies (tag or gas/CO hazard). The job panel prefers `endsUp.fullReply` and otherwise adds the closing itself ("Ends up" is the pile with truck/stop and New). No closing for "Set aside".
 - Piece 7: `whatMoved` and the New marks live in server memory for the latest answer/undo (compared immediately before and after the mutation); reads, settings, link and clear refresh the plan but keep the latest answer's whatMoved. Clear also resets whatMoved and New. "Moved to <pile>." is used when a waiting job changes between Urgent and Not today; truck gain/move/loss use the three spec sentences. "Need your answer" counts questions with `answer` null, so "not-sure" is not counted (as for the rail badge).
 - Piece 7: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen, tried with `NO_AI=1 PORT=3998 DATA_DIR=data-check`), so the plan was verified with `node checks.js` (11 pass) and direct `plan.js` probes, not by starting the server.
+- Piece 8: trucks screen does not change the server. Tags come from state.plan plus messages (join count, hazard tag, isNew). Truck header shows stopsPerTruck (capacity) as "N stops". Empty slots show stop number plus "Open" in a dashed box, matching the occupied ticket layout. Click opens the first message of the job via the existing job panel.
 
 ## Not done
