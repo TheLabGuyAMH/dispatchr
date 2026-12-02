@@ -1,0 +1,228 @@
+// Greenhand's panel: running record on the right. Answers come straight
+// from the state (the plan); no AI is called for any of this.
+// Exposed as window.Greenhand; app.js feeds it each /state.
+window.Greenhand = (function () {
+  var record = null;
+  var bottom = null;
+  var started = false;
+  var latest = null;
+  var prevAnswered = {};
+  var prevStatus = {};
+  var RANK = { emergency: 0, "same day": 1, routine: 2 };
+
+  function h(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function hand16() {
+    var s = h("svg", "gh-hand", '<use href="#hand"></use>');
+    return s;
+  }
+
+  function scrollEnd() {
+    record.scrollTop = record.scrollHeight;
+  }
+
+  function greenhand(lines, withButton) {
+    var entry = h("div", "gh-entry");
+    entry.appendChild(hand16());
+    var col = h("div", "gh-line-col");
+    (Array.isArray(lines) ? lines : [lines]).forEach(function (t) {
+      col.appendChild(h("p", "gh-line", t));
+    });
+    if (withButton) {
+      var b = h("button", "btn btn-green btn-small gh-open", "Open the question");
+      b.setAttribute("type", "button");
+      b.addEventListener("click", function () {
+        var q = document.querySelector('.rail-item[data-screen="questions"]');
+        if (q) q.click();
+      });
+      col.appendChild(b);
+    }
+    entry.appendChild(col);
+    record.appendChild(entry);
+    scrollEnd();
+  }
+
+  function owner(text) {
+    var wrap = h("div", "gh-owner");
+    wrap.appendChild(h("span", "gh-owner-box", text));
+    record.appendChild(wrap);
+    scrollEnd();
+  }
+
+  function cleanName(name) {
+    return String(name || "").split("unknown").join("No name given");
+  }
+
+  function nameOf(state, n) {
+    var msgs = (state && state.messages) || [];
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].number === n) {
+        var r = msgs[i].reading || {};
+        if (r.name && r.name !== "unknown") return r.name;
+        return "No name given";
+      }
+    }
+    return "No name given";
+  }
+
+  function firstName(name) {
+    return name === "No name given" ? name : String(name).split(" ")[0];
+  }
+
+  function joinedNames(list) {
+    if (list.length <= 2) return list.join(" and ");
+    return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+  }
+
+  function openingLine(state) {
+    var messages = (state && state.messages) || [];
+    var questions = (state && state.questions) || [];
+    var plan = (state && state.plan) || [];
+    if (!messages.length) {
+      greenhand("No messages yet. I will sort them as they come in.");
+      return;
+    }
+    var open = questions.filter(function (q) { return q.answer == null; });
+    if (open.length) {
+      var q = open[0];
+      var names = joinedNames((q.messages || []).map(function (n) { return nameOf(state, n); }));
+      var suffix = q.kind === "same cause" ? "share the same cause" : "are the same job";
+      var lead = open.length === 1 ? "1 question needs you." : open.length + " questions need you.";
+      greenhand(lead + " The first is whether " + names + " " + suffix + ".", true);
+      return;
+    }
+    var onTrucks = plan.filter(function (j) { return j.pile === "On trucks"; }).length;
+    greenhand("Nothing needs your answer. " + onTrucks + " jobs are on trucks.");
+  }
+
+  function answerLabel(q) {
+    if (q.answer === "yes") return q.kind === "same cause" ? "Yes, same cause" : "Yes, same job";
+    if (q.answer === "no") return "No, separate";
+    return "Not sure yet";
+  }
+
+  function answerLine(state, q) {
+    var plan = (state && state.plan) || [];
+    var moved = (state && state.whatMoved) || [];
+    var parts = [];
+    if (q.answer === "yes" && q.kind === "same job") {
+      var job = null;
+      for (var i = 0; i < plan.length; i++) {
+        if ((plan[i].messages || []).indexOf((q.messages || [])[0]) !== -1) { job = plan[i]; break; }
+      }
+      var joined = job ? cleanName(job.name) : joinedNames((q.messages || []).map(function (n) { return nameOf(state, n); }));
+      parts.push(joined + " are now one job.");
+    } else if (q.answer === "yes") {
+      parts.push("Marked as the same cause.");
+    } else if (q.answer === "no") {
+      parts.push("Kept as separate jobs.");
+    } else {
+      parts.push("Left open.");
+    }
+    moved.forEach(function (s) { parts.push(cleanName(s)); });
+    var openLeft = ((state && state.questions) || []).filter(function (x) { return x.answer == null; }).length;
+    parts.push(openLeft + " questions left.");
+    greenhand(parts.join(" "));
+  }
+
+  function onTrucksLines(state) {
+    var plan = (state && state.plan) || [];
+    var on = plan.filter(function (j) { return j.pile === "On trucks"; })
+      .slice()
+      .sort(function (a, b) { return (a.truck - b.truck) || (a.stop - b.stop); });
+    if (!on.length) return ["No jobs are on trucks yet."];
+    return on.map(function (j) {
+      var name = cleanName(j.name);
+      return "Truck " + j.truck + ", stop " + j.stop + ": " + name;
+    });
+  }
+
+  function waitingLines(state) {
+    var plan = (state && state.plan) || [];
+    var waiting = plan.filter(function (j) { return j.pile === "Urgent replies waiting"; })
+      .slice()
+      .sort(function (a, b) {
+        var d = (RANK[a.urgency] - RANK[b.urgency]);
+        return d !== 0 ? d : ((a.messages || [])[0] || 0) - ((b.messages || [])[0] || 0);
+      });
+    if (!waiting.length) return ["No one is waiting."];
+    var lines = waiting.slice(0, 8).map(function (j) {
+      return cleanName(j.name);
+    });
+    if (waiting.length > 8) lines.push("and " + (waiting.length - 8) + " more");
+    return lines;
+  }
+
+  function build() {
+    var body = document.getElementById("ghBody");
+    record = h("div", "gh-record");
+    bottom = h("div", "gh-bottom");
+    var chips = h("div", "gh-chips");
+    var c1 = h("button", "gh-chip", "Who is on the trucks?");
+    c1.setAttribute("type", "button");
+    c1.addEventListener("click", function () {
+      owner("Who is on the trucks?");
+      greenhand(onTrucksLines(latest || {}));
+    });
+    var c2 = h("button", "gh-chip", "Who is still waiting?");
+    c2.setAttribute("type", "button");
+    c2.addEventListener("click", function () {
+      owner("Who is still waiting?");
+      greenhand(waitingLines(latest || {}));
+    });
+    chips.appendChild(c1);
+    chips.appendChild(c2);
+    bottom.appendChild(chips);
+    bottom.appendChild(h("p", "gh-note", "Answers come straight from today's plan."));
+    body.appendChild(record);
+    body.appendChild(bottom);
+  }
+
+  function snapshot(state) {
+    prevAnswered = {};
+    prevStatus = {};
+    (state.questions || []).forEach(function (q) { prevAnswered[q.id] = q.answer; });
+    (state.messages || []).forEach(function (m) { prevStatus[m.number] = m.status; });
+    latest = state;
+  }
+
+  function update(state) {
+    if (!record) build();
+    if (!state) return;
+    if (!started) {
+      started = true;
+      openingLine(state);
+      snapshot(state);
+      return;
+    }
+    var questions = state.questions || [];
+    var messages = state.messages || [];
+    // New answers: owner's box, then Greenhand's line.
+    questions.forEach(function (q) {
+      var before = prevAnswered[q.id];
+      if (before !== q.answer && q.answer != null) {
+        owner(answerLabel(q));
+        answerLine(state, q);
+      }
+    });
+    // Newly read messages: one line each (arrivals and newly read).
+    messages.forEach(function (m) {
+      var before = prevStatus[m.number];
+      var nowRead = m.status === "Read";
+      var wasRead = before === "Read";
+      if (!wasRead && nowRead && m.reading) {
+        greenhand("New message from " + firstName(nameOf(state, m.number)) + ": " + (m.reading.problem || "") + ".");
+      }
+    });
+    snapshot(state);
+  }
+
+  // Build the shell now; the opening line waits for the first state.
+  if (document.getElementById("ghBody")) build();
+  return { update: update };
+})();

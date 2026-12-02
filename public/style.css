@@ -171,3 +171,42 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .q-joined { max-width: 620px; padding: 10px 12px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 2px; }
 .q-bold { font-weight: 700; }
 .q-moved { font-size: 15px; margin: 0 0 18px; padding-left: 22px; }
+/* Home screen: top line and the map of five piles */
+.home-top { display: flex; gap: 10px; align-items: center; font-size: 17px; margin-bottom: 22px; }
+.home-line { margin: 0; }
+.home-map { position: relative; width: 760px; height: 440px; }
+.home-lines { position: absolute; inset: 0; width: 760px; height: 440px; z-index: 0; }
+.home-mid { position: absolute; left: 285px; top: 178px; width: 190px; height: 84px; background: var(--ink); color: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; }
+.home-mid-num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.home-mid-sub { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.home-stack { position: absolute; width: 210px; height: 100px; z-index: 2; }
+.home-pos-need { left: 275px; top: 8px; }
+.home-pos-trucks { left: 40px; top: 170px; }
+.home-pos-urgent { left: 510px; top: 170px; }
+.home-pos-nottoday { left: 90px; top: 325px; }
+.home-pos-aside { left: 460px; top: 325px; }
+.home-back { position: absolute; inset: 0; z-index: 0; border-radius: 6px; }
+.home-pile { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 210px; height: 100px; padding: 12px 14px; border-radius: 6px; text-align: left; }
+.home-num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.home-name { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.home-small { font-size: 13px; line-height: 1.25; }
+.home-small-need { color: var(--hand); font-weight: 600; }
+/* Greenhand's panel: record, owner boxes, chips */
+.gh-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.gh-record { flex: 1; overflow: auto; padding: 14px; min-height: 0; }
+.gh-entry { display: flex; gap: 8px; margin-bottom: 14px; }
+.gh-hand { width: 16px; height: 16px; color: var(--hand); flex: none; margin-top: 3px; }
+.gh-line-col { flex: 1; min-width: 0; }
+.gh-line { font-size: 15px; margin: 0 0 4px; }
+.gh-owner { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+.gh-owner-box { background: var(--ink); color: var(--paper); border-radius: 6px; padding: 8px 12px; font-size: 15px; }
+.gh-open { margin-top: 8px; }
+.gh-bottom { border-top: 1px solid var(--rule); padding: 12px 14px; flex: none; }
+.gh-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.gh-chip { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; font-size: 13px; font-weight: 600; padding: 6px 12px; }
+.gh-note { font-size: 13px; color: var(--ink-2); margin: 0; }
+.pile-need { background: var(--hand-soft); border: 2px solid var(--hand); }
+.pile-trucks { background: var(--paper); border: 1px solid var(--rule); }
+.pile-urgent { background: var(--canary); border: 1px solid var(--canary-edge); }
+.pile-nottoday { background: var(--pink); border: 1px solid var(--pink-edge); }
+.pile-aside { background: var(--aside); border: 1px solid var(--rule); }

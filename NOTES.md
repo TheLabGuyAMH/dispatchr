@@ -14,12 +14,13 @@ Map of the project. One line per file, one line per server address, run commands
 - `data.js` — saved messages, questions, answers and settings in the data folder as JSON.
 - `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
 - `public/style.css` — all the styles in one file, kit colours as named variables.
-- `public/app.js` — the frame: 3 second refresh, rail switching, Questions count (no answer), job panel open/close, Escape key.
-- `public/screens/home.js` — Home screen: title only for now.
+- `public/app.js` — the frame: 3 second refresh, rail switching, Questions count (no answer), job panel open/close, Escape key, feeds each /state to Greenhand.
+- `public/greenhand.js` — Greenhand's panel: running record, owner's boxes, the two chips and their answers from the plan (no AI).
+- `public/screens/home.js` — Home screen: top line and the map of five piles, each a button opening its screen or tab.
 - `public/screens/questions.js` — Questions screen: one open question at a time (tickets, dashed line/bracket and pill, ask line, what a yes does, answer buttons, after yes/no, undo, empty state).
 - `public/screens/trucks.js` — Trucks screen: per-truck rows, tickets with stop numbers, urgency edged, tags, Open slots, click opens job panel.
 - `public/screens/trucks.js` — Trucks screen: title only for now.
-- `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up.
+- `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up; `setTab` lets Home open a tab.
 - `public/screens/job-panel.js` — the job panel: fields, hazard Tag, Ends up, what they said, reply with closing line, Text/Call/Copy.
 - `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
 - `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
@@ -33,6 +34,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /` — the app page (top bar, left rail, work area, Greenhand header).
 - `GET /style.css` — the one CSS file.
 - `GET /app.js` — the frame script.
+- `GET /greenhand.js` — Greenhand's panel code.
 - `GET /screens/home.js` — Home screen code.
 - `GET /screens/questions.js` — Questions screen code.
 - `GET /screens/trucks.js` — Trucks screen code.
@@ -53,7 +55,7 @@ Map of the project. One line per file, one line per server address, run commands
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check plan.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check plan.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/greenhand.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
 - Self-checks (no AI, no cost): `node checks.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 - Load sample: `node sample/load.js` (port 3000, or `PORT`).
@@ -101,5 +103,10 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 9: "not-sure" has no after screen (the section defines only after yes/no), so it goes straight to the next open question; "what a yes will do" is worked out in the browser by merging this question's plan jobs, dealing all jobs again in urgency then arrival order and comparing placements.
 - Piece 9: questions.js is 372 lines (over the 200 aim), kept as a single served file so no new file or route was needed.
 - Piece 9: verified with `node --check`, `node checks.js` (all pass) and throwaway DOM-stub probes over the real stored state (asking, after-yes, empty paths); the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
+- Piece 10: the map held together on the first try (absolute positions plus an SVG of five lines behind the piles), so the five-tiles fallback was not needed.
+- Piece 10: Greenhand's after-answer line follows the spec example for a yes on a same-job question (joined sentence, then the plan's moved sentences, then questions left). The section defines no wording for the other answers, so "no" reads "Kept as separate jobs.", a same-cause yes reads "Marked as the same cause.", and not-sure reads "Left open."; undo adds no record line.
+- Piece 10: the opening line for a same-cause question reads "whether X share the same cause" (the spec example covers only a same-job question); "2 trucks today" and the jobs-on-trucks count come from `settings.trucks` and the plan's truck jobs.
+- Piece 10: chip answers list one job per line ("Truck T, stop S: name" and plain names most urgent first, eight max then "and N more"); plan names stored as "unknown" show as "No name given" in this panel only.
+- Piece 10: verified with `node --check` on every changed file, `node checks.js` (all pass), a banned-word check, and throwaway DOM-stub probes over the real stored state (top line all three variants, five pile buttons with counts and stacks, the opening line all three variants, a newly read message, a just-answered question, both chips, and the >8 waiting cap); the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
 
 ## Not done

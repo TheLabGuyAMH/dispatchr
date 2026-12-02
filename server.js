@@ -224,6 +224,8 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(PUBLIC, "style.css"), "text/css");
   } else if (req.method === "GET" && url.pathname === "/app.js") {
     sendFile(res, path.join(PUBLIC, "app.js"), "text/javascript");
+  } else if (req.method === "GET" && url.pathname === "/greenhand.js") {
+    sendFile(res, path.join(PUBLIC, "greenhand.js"), "text/javascript");
   } else if (req.method === "GET" && screen) {
     sendFile(res, path.join(PUBLIC, "screens", screen[1] + ".js"), "text/javascript");
   } else if (req.method === "GET" && url.pathname === "/sample/messages.json") {

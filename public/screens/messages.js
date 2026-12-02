@@ -125,5 +125,7 @@ window.MessagesScreen = (function () {
     work.appendChild(box);
   }
 
-  return { render: render };
+  function setTab(t) { selectedTab = t; }
+
+  return { render: render, setTab: setTab };
 })();

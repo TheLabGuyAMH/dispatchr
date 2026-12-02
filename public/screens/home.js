@@ -1,9 +1,100 @@
-// Home screen: title only for now (the map comes in a later piece).
+// Home screen: top line and the map of five piles. Every pile is a button.
+// Numbers come from the state; no AI is called.
 window.HomeScreen = {
-  render: function (work) {
-    var h1 = document.createElement("h1");
-    h1.className = "page-title";
-    h1.textContent = "Home";
-    work.appendChild(h1);
+  render: function (work, state, openJob) {
+    function h(tag, cls, text) {
+      var el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text != null) el.textContent = text;
+      return el;
+    }
+    function bold(text) {
+      var b = h("strong", "", text);
+      b.style.fontWeight = "700";
+      return b;
+    }
+
+    var s = state || {};
+    var messages = s.messages || [];
+    var questions = s.questions || [];
+    var piles = s.piles || {};
+    var settings = s.settings || {};
+    var trucksToday = Number.isInteger(settings.trucks) && settings.trucks >= 1 ? settings.trucks : 2;
+    var total = messages.length;
+    var openCount = questions.filter(function (q) { return q.answer == null; }).length;
+
+    function go(screen, tab) {
+      if (tab && window.MessagesScreen && window.MessagesScreen.setTab) {
+        window.MessagesScreen.setTab(tab);
+      }
+      var btn = document.querySelector('.rail-item[data-screen="' + screen + '"]');
+      if (btn) btn.click();
+    }
+
+    // Top line with the hand mark (28 high).
+    var top = h("div", "home-top");
+    top.innerHTML = '<svg class="hand-28" aria-hidden="true"><use href="#hand"></use></svg>';
+    var line = h("span", "home-line");
+    if (total === 0) {
+      line.textContent = "No messages yet. They will show up here by themselves.";
+    } else if (openCount === 0) {
+      line.textContent = "Morning. " + total + " messages came in. Nothing needs your answer.";
+    } else {
+      line.textContent = "Morning. ";
+      line.appendChild(bold(total + " messages"));
+      line.appendChild(document.createTextNode(" came in, and "));
+      line.appendChild(bold(String(openCount)));
+      line.appendChild(document.createTextNode(" need your answer."));
+    }
+    top.appendChild(line);
+    work.appendChild(top);
+
+    // The map.
+    var map = h("div", "home-map");
+    map.innerHTML =
+      '<svg class="home-lines" aria-hidden="true">' +
+      '<line x1="380" y1="220" x2="380" y2="58" stroke="var(--hand)" stroke-width="2"/>' +
+      '<line x1="380" y1="220" x2="145" y2="220" stroke="var(--rule)" stroke-width="2"/>' +
+      '<line x1="380" y1="220" x2="615" y2="220" stroke="var(--rule)" stroke-width="2"/>' +
+      '<line x1="380" y1="220" x2="195" y2="375" stroke="var(--rule)" stroke-width="2"/>' +
+      '<line x1="380" y1="220" x2="565" y2="375" stroke="var(--rule)" stroke-width="2"/>' +
+      "</svg>";
+
+    var mid = h("div", "home-mid");
+    mid.appendChild(h("span", "home-mid-num", String(total)));
+    mid.appendChild(h("span", "home-mid-sub", "messages this morning"));
+    map.appendChild(mid);
+
+    var defs = [
+      { key: "Need your answer", name: "Need your answer", pos: "home-pos-need", pile: "pile-need", small: "Start here", smallCls: "home-small-need", go: function () { go("questions"); } },
+      { key: "On trucks", name: "On trucks", pos: "home-pos-trucks", pile: "pile-trucks", small: trucksToday + " trucks today", go: function () { go("trucks"); } },
+      { key: "Urgent replies waiting", name: "Urgent replies waiting", pos: "home-pos-urgent", pile: "pile-urgent", small: "No truck today, reply is ready", go: function () { go("messages", "Urgent replies waiting"); } },
+      { key: "Not today", name: "Not today", pos: "home-pos-nottoday", pile: "pile-nottoday", small: "Honest reply is ready", go: function () { go("messages", "Not today"); } },
+      { key: "Set aside", name: "Set aside", pos: "home-pos-aside", pile: "pile-aside", small: "Spam or wrong number", go: function () { go("messages", "Set aside"); } },
+    ];
+
+    defs.forEach(function (d) {
+      var count = piles[d.key] || 0;
+      var stack = h("div", "home-stack " + d.pos);
+      if (count > 1) {
+        var b1 = h("div", "home-back " + d.pile);
+        b1.style.transform = "translate(8px, 8px)";
+        var b2 = h("div", "home-back " + d.pile);
+        b2.style.transform = "translate(4px, 4px)";
+        stack.appendChild(b1);
+        stack.appendChild(b2);
+      }
+      var btn = h("button", "home-pile " + d.pile);
+      btn.setAttribute("type", "button");
+      btn.setAttribute("aria-label", d.name + ", " + count + ". Open.");
+      btn.appendChild(h("span", "home-num", String(count)));
+      btn.appendChild(h("span", "home-name", d.name));
+      btn.appendChild(h("span", "home-small " + (d.smallCls || ""), d.small));
+      btn.addEventListener("click", d.go);
+      stack.appendChild(btn);
+      map.appendChild(stack);
+    });
+
+    work.appendChild(map);
   },
 };

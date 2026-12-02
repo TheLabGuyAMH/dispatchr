@@ -40,6 +40,7 @@
         var changed = lastVersion === null || s.version !== lastVersion;
         lastVersion = s.version;
         appState = s;
+        if (window.Greenhand) window.Greenhand.update(s);
         // Section G: the page asks for the state every 3 seconds and redraws
         // only when the change number is different. This is how a message
         // from the inquiry form shows up by itself, with no reload.
