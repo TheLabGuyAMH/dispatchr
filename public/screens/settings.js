@@ -1,5 +1,5 @@
 // Settings panel: opens from "Settings" in the top bar. Fields save to the
-// server through POST /settings. Sample morning and links stay switched off.
+// server through POST /settings. Sample morning loads 23 fictional messages.
 window.SettingsPanel = {
   toggle: function (root, state, refresh) {
     if (root.firstChild) {
@@ -64,11 +64,55 @@ window.SettingsPanel = {
     panel.appendChild(numberField("Daily limit for AI use, in dollars", "dailyLimit", settings.dailyLimit, 0, "", "0.05"));
 
     var sampleBtn = h("button", "btn btn-light set-btn", "Load the sample morning");
-    sampleBtn.disabled = true;
-    sampleBtn.setAttribute("title", "Coming soon");
     panel.appendChild(sampleBtn);
     panel.appendChild(h("p", "set-note", "23 fictional messages. They arrive one at a time."));
-    panel.appendChild(h("p", "set-note", "Coming soon"));
+    var sampleStatus = h("p", "set-note", "");
+    panel.appendChild(sampleStatus);
+
+    function loadSample() {
+      sampleBtn.disabled = true;
+      sampleStatus.textContent = "Loading...";
+      fetch("/sample/messages.json")
+        .then(function (resp) {
+          if (!resp.ok) throw new Error("not found");
+          return resp.json();
+        })
+        .then(function (data) {
+          var list = (data && data.messages) || [];
+          function sendNext(i) {
+            if (i >= list.length) {
+              sampleStatus.textContent = "Done. " + list.length + " messages loaded.";
+              sampleBtn.disabled = false;
+              refresh();
+              return;
+            }
+            var m = list[i];
+            sampleStatus.textContent = "Sending " + (i + 1) + " of " + list.length + "...";
+            fetch("/incoming", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: m.text, phone: m.phone || "", sample: true }),
+            })
+              .then(function (resp) {
+                if (!resp.ok) throw new Error("send failed");
+                return resp.text();
+              })
+              .then(function () {
+                setTimeout(function () { sendNext(i + 1); }, 500);
+              })
+              .catch(function () {
+                sampleStatus.textContent = "Could not send message " + (i + 1) + ".";
+                sampleBtn.disabled = false;
+              });
+          }
+          sendNext(0);
+        })
+        .catch(function () {
+          sampleStatus.textContent = "Could not load the sample.";
+          sampleBtn.disabled = false;
+        });
+    }
+    sampleBtn.addEventListener("click", loadSample);
 
     var clearBtn = h("button", "btn btn-light set-btn", "Clear everything");
     clearBtn.addEventListener("click", function () {

@@ -18,7 +18,9 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/screens/job-panel.js` — the job panel: fields, what they said, reply, Text/Call/Copy.
 - `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
 - `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
-- `public/screens/settings.js` — the Settings panel: numbers, sample/links switched off, Clear everything, links.
+- `public/screens/settings.js` — the Settings panel: numbers, sample loader, Clear everything, links.
+- `sample/messages.json` — the 23 fictional messages (note + texts with phone box values), shuffled order.
+- `sample/load.js` — the sample loader: sends messages to /incoming one at a time, 500ms apart, sample:true, port from PORT or 3000.
 - `NOTES.md` — this map.
 
 ## Addresses
@@ -34,6 +36,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /screens/settings.js` — Settings panel code.
 - `GET /inquiry` — the customer's inquiry form page.
 - `GET /inquiry.js` — inquiry form behaviour code.
+- `GET /sample/messages.json` — the 23 fictional messages as JSON (for the Settings button).
 - `POST /incoming` — takes one new message (JSON: text, phone, sample), answers with its number.
 - `GET /state` — whole state as JSON: messages, questions, plan, piles, settings, usage totals, version.
 - `POST /settings` — saves settings (JSON: trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0), answers with saved settings.
@@ -42,8 +45,9 @@ Map of the project. One line per file, one line per server address, run commands
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
+- Load sample: `node sample/load.js` (port 3000, or `PORT`).
 
 ## Choices made
 
@@ -64,5 +68,9 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 3: the app now redraws only when the `version` in `/state` changes (section G); `addMessage` already bumps the version, so a message from `/inquiry` appears on Messages by itself within the 3 second refresh, no reload.
 - Piece 3: the Settings panel renders in its own root outside the work area, so the 3 second redraw never wipes it while it is open; "Load the sample morning" and "Look for links again" are disabled buttons with the note "Coming soon".
 - Piece 3: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen), so the data layer (settings save, clear keeps `usage.jsonl`) was verified directly with a throwaway probe, plus syntax, route and banned-word checks.
+- Piece 4: the 23 fictional messages are in `sample/messages.json` in shuffled order (related ones never adjacent), each under 500 chars, all phones 361-555-01xx; 8 of 23 texts carry no number, 4 of those have a phone box value, the rest leave it empty; one tenant writes in Spanish, one grandmother in Spanish, one carbon monoxide alarm in Spanish; styles mixed lower case and rushed.
+- Piece 4: messages are saved as channel "Sample" via `addMessage` when `sample` is true, which the top bar already spots to show "Fictional sample messages"; no change to the top bar was needed.
+- Piece 4: the loader runs two ways — the Settings button fetches `GET /sample/messages.json` (new server route) and posts to `/incoming` sequentially with 500ms gaps, and `node sample/load.js` reads the same file from disk and posts the same way using the `PORT` variable or 3000.
+- Piece 4: the live server check was again skipped — the sandbox blocks background listen (no `setsid` on macOS), so the loader was verified by syntax check and by inspecting the message file, not by running `node sample/load.js` (as the brief forbids it).
 
 ## Not done

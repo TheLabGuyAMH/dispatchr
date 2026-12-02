@@ -141,6 +141,8 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(PUBLIC, "app.js"), "text/javascript");
   } else if (req.method === "GET" && screen) {
     sendFile(res, path.join(PUBLIC, "screens", screen[1] + ".js"), "text/javascript");
+  } else if (req.method === "GET" && url.pathname === "/sample/messages.json") {
+    sendFile(res, path.join(__dirname, "sample", "messages.json"), "application/json");
   } else if (req.method === "POST" && url.pathname === "/incoming") {
     handleIncoming(req, res);
   } else if (req.method === "GET" && url.pathname === "/state") {
