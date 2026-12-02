@@ -68,6 +68,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .jp-label { font-size: 13px; color: var(--ink-2); padding-top: 2px; }
 .jp-value { font-size: 15px; font-weight: 600; }
 .jp-heading { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 8px; }
+.jp-said { font-size: 15px; margin: 0 0 12px; }
 .jp-quote { background: var(--panel); border-radius: 4px; padding: 10px; font-size: 15px; margin: 0 0 8px; }
 .jp-note { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; }
 .jp-actions { display: flex; gap: 10px; margin-top: 16px; }

@@ -55,7 +55,7 @@ window.JobPanel = {
     panel.appendChild(fields);
 
     panel.appendChild(h("p", "jp-heading", "What they said"));
-    panel.appendChild(h("p", "jp-quote", msg.text || ""));
+    panel.appendChild(h("p", "jp-said", msg.text || ""));
     panel.appendChild(h("p", "jp-heading", "Reply ready to send"));
     panel.appendChild(h("p", "jp-quote", reply || "No reply yet."));
     if (reply) {
@@ -68,7 +68,7 @@ window.JobPanel = {
     var actions = h("div", "jp-actions");
     if (phone) {
       var sms = h("a", "btn btn-dark", "Text this reply");
-      sms.href = "sms:" + phone + "?&body=" + encodeURIComponent(reply);
+      sms.href = "sms:" + phone + "?body=" + encodeURIComponent(reply);
       actions.appendChild(sms);
       var call = h("a", "btn btn-outline", "Call");
       call.href = "tel:" + phone;
