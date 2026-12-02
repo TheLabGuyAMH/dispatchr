@@ -2,6 +2,7 @@
 // (section E). Calls no AI. Proposals below are made up.
 const hazard = require("./hazard");
 const linker = require("./linker");
+const plan = require("./plan");
 
 let failed = 0;
 function check(name, ok) {
@@ -100,6 +101,84 @@ const fakeMessages = [
   const kept = linker.checkProposals([first, second, cause], fakeMessages);
   check("linker check 4 keeps the first same job proposal holding a message", kept.length === 2 && kept[0] === first && kept[1] === cause);
   console.log("  kept=" + kept.length);
+}
+
+// Plan checks (section F). Made-up lists below. Calls no AI.
+function mkJob(n, urgency, name, kind, language) {
+  return {
+    number: n,
+    text: "text number " + n,
+    status: "Read",
+    reading: {
+      kind: kind || "job",
+      name,
+      phone: "unknown",
+      problem: "problem " + n,
+      place: "unknown",
+      urgency,
+      language: language || "English",
+      hazard: "none",
+      reply: "Draft " + n + ".",
+    },
+  };
+}
+
+// Plan check 1: the four piles add up to the number of messages.
+{
+  const msgs = [
+    mkJob(1, "emergency", "A"), mkJob(2, "emergency", "B"),
+    mkJob(3, "same day", "C"), mkJob(4, "same day", "D"),
+    mkJob(5, "routine", "E"), mkJob(6, "routine", "F", "spam"),
+    mkJob(7, "routine", "G", "wrong number"),
+  ];
+  const p = plan.buildPlan(msgs, [], { trucks: 2, stopsPerTruck: 2 });
+  const pileSum = p.piles["On trucks"] + p.piles["Urgent replies waiting"] + p.piles["Not today"] + p.piles["Set aside"];
+  check("plan: the four piles add up to the number of messages", pileSum === msgs.length && p.piles["Set aside"] === 2);
+  console.log("  piles=" + JSON.stringify(p.piles) + " sum=" + pileSum);
+}
+
+// Plan check 2: no routine job is on a truck while an emergency job is waiting.
+{
+  const msgs = [mkJob(1, "routine", "Routine"), mkJob(2, "emergency", "Emerg")];
+  const p = plan.buildPlan(msgs, [], { trucks: 1, stopsPerTruck: 1 });
+  const routineOnTruck = p.jobs.some((j) => j.urgency === "routine" && j.pile === "On trucks");
+  const emergencyWaiting = p.jobs.some((j) => j.urgency === "emergency" && j.pile !== "On trucks");
+  check("plan: no routine job is on a truck while an emergency job is waiting", !routineOnTruck && !emergencyWaiting);
+  console.log("  jobs=" + p.jobs.map((j) => j.urgency + ":" + j.pile).join(", "));
+}
+
+// Plan check 3: a yes joining two truck jobs frees a stop and the next waiting job takes it.
+{
+  const msgs = [mkJob(1, "emergency", "A"), mkJob(2, "emergency", "B"), mkJob(3, "same day", "C")];
+  const s = { trucks: 1, stopsPerTruck: 2 };
+  const open = [{ id: "same job:1,2", kind: "same job", messages: [1, 2], quotes: ["t1", "t2"], ask: 1, question: "Same?", answer: null }];
+  const said = [{ id: "same job:1,2", kind: "same job", messages: [1, 2], quotes: ["t1", "t2"], ask: 1, question: "Same?", answer: "yes" }];
+  const pBefore = plan.buildPlan(msgs, open, s);
+  const pAfter = plan.buildPlan(msgs, said, s);
+  const cBefore = pBefore.jobs.find((j) => j.messages.includes(3));
+  const cAfter = pAfter.jobs.find((j) => j.messages.includes(3));
+  const joined = pAfter.jobs.find((j) => j.messages.length === 2);
+  check(
+    "plan: a yes joining two truck jobs frees a stop and the next waiting job takes it",
+    cBefore.pile !== "On trucks" && cAfter.pile === "On trucks" && cAfter.truck === 1 &&
+      Boolean(joined) && joined.pile === "On trucks" && pAfter.jobs.length === 2
+  );
+  console.log("  before C=" + cBefore.pile + " after C=Truck " + cAfter.truck + " stop " + cAfter.stop + " joined=" + (joined ? joined.name : "none"));
+}
+
+// Plan check 4: undo puts everything back.
+{
+  const msgs = [mkJob(1, "emergency", "A"), mkJob(2, "emergency", "B"), mkJob(3, "same day", "C")];
+  const s = { trucks: 1, stopsPerTruck: 2 };
+  const open = [{ id: "same job:1,2", kind: "same job", messages: [1, 2], quotes: ["t1", "t2"], ask: 1, question: "Same?", answer: null }];
+  const said = [{ id: "same job:1,2", kind: "same job", messages: [1, 2], quotes: ["t1", "t2"], ask: 1, question: "Same?", answer: "yes" }];
+  const pBefore = plan.buildPlan(msgs, open, s);
+  const pAfter = plan.buildPlan(msgs, said, s);
+  const pUndo = plan.buildPlan(msgs, open, s);
+  const sameJobs = JSON.stringify(pUndo.jobs) === JSON.stringify(pBefore.jobs) && JSON.stringify(pUndo.piles) === JSON.stringify(pBefore.piles);
+  const back = plan.comparePlans(pAfter, pUndo);
+  check("plan: undo puts everything back", sameJobs && back.moved.some((s) => s.includes("no longer has a truck")));
+  console.log("  back moved=" + JSON.stringify(back.moved));
 }
 
 process.exitCode = failed ? 1 : 0;

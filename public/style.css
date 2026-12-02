@@ -41,7 +41,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .work { flex: 1; background: var(--surface); padding: 26px; overflow: auto; min-width: 0; }
 .page-title { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
 .page-sub { margin: 0 0 16px; font-size: 15px; color: var(--ink-2); }
-.tabs { display: flex; gap: 10px; margin-bottom: 12px; }
+.tabs { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .tab { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
 .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .msg-box { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; }

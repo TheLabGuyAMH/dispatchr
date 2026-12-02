@@ -54,7 +54,7 @@
   function openJob(number) {
     if (!appState) return;
     var msg = (appState.messages || []).find(function (m) { return m.number === number; });
-    if (msg) window.JobPanel.show(panelRoot, msg);
+    if (msg) window.JobPanel.show(panelRoot, msg, appState);
   }
 
   document.querySelectorAll(".rail-item").forEach(function (b) {

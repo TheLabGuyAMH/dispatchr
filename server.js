@@ -8,8 +8,49 @@ const meta = require("./meta");
 const reader = require("./reader");
 const hazard = require("./hazard");
 const linker = require("./linker");
+const plan = require("./plan");
 
 meta.loadEnv();
+
+// Plan cache (section F). whatMoved and the New marks in newKeys describe the
+// latest answer; they are set in the answer and undo handlers below.
+let whatMoved = [];
+let newKeys = new Set();
+let cachedPlan = null;
+let cachedVersion = null;
+
+function currentPlan() {
+  const s = store.getState();
+  if (cachedPlan && cachedVersion === s.version) return cachedPlan;
+  const built = plan.buildPlan(s.messages, s.questions, s.settings);
+  for (const job of built.jobs) {
+    job.isNew = job.pile === "On trucks" && newKeys.has(job.messages.join(","));
+  }
+  for (const n of Object.keys(built.byNumber)) {
+    const entry = built.byNumber[n];
+    if (entry.jobIndex !== null && entry.jobIndex !== undefined && built.jobs[entry.jobIndex]) {
+      entry.isNew = built.jobs[entry.jobIndex].isNew;
+    }
+  }
+  cachedPlan = built;
+  cachedVersion = s.version;
+  return built;
+}
+
+function refreshPlan() {
+  cachedVersion = null;
+  return currentPlan();
+}
+
+// The plan is worked out again whenever a message is read (pump, below),
+// a question is answered or undone, or a setting changes.
+function recomputeMoved(before, after) {
+  const cmp = plan.comparePlans(before, after);
+  whatMoved = cmp.moved;
+  newKeys = cmp.newKeys;
+  cachedVersion = null;
+  currentPlan();
+}
 
 // One reader at a time, in order. Stops when NO_AI=1 or the daily cost limit is reached.
 let pumping = false;
@@ -23,6 +64,7 @@ async function pump() {
       if (process.env.NO_AI === "1") break;
       if (meta.todayCost() >= store.getState().settings.dailyLimit) break;
       await reader.readOne(msg);
+      refreshPlan();
     }
   } catch (e) {
     console.log("queue error: " + e.message);
@@ -82,11 +124,15 @@ function handleIncoming(req, res) {
 
 function stateJson() {
   const s = store.getState();
+  const built = currentPlan();
   return {
     messages: s.messages,
     questions: s.questions,
-    plan: [],
-    piles: {},
+    plan: built.jobs,
+    piles: built.piles,
+    setAside: built.setAside,
+    endsUp: built.byNumber,
+    whatMoved,
     settings: s.settings,
     usage: meta.totals(),
     version: s.version,
@@ -112,6 +158,7 @@ function handleSettings(req, res) {
       sendText(res, 400, "Settings are not valid.");
       return;
     }
+    refreshPlan();
     sendJson(res, 200, saved);
   });
 }
@@ -139,11 +186,14 @@ function handleAnswer(req, res) {
       sendText(res, 400, "Answer must be yes, no or not-sure.");
       return;
     }
+    const before = plan.buildPlan(store.getMessages(), store.getQuestions(), store.getState().settings);
     const saved = store.recordAnswer(String(data.id || ""), a);
     if (!saved) {
       sendText(res, 404, "Question not found.");
       return;
     }
+    const after = plan.buildPlan(store.getMessages(), store.getQuestions(), store.getState().settings);
+    recomputeMoved(before, after);
     sendJson(res, 200, { ok: true, question: saved });
   });
 }
@@ -187,16 +237,27 @@ const server = http.createServer((req, res) => {
   } else if (req.method === "POST" && url.pathname === "/answer") {
     handleAnswer(req, res);
   } else if (req.method === "POST" && url.pathname === "/undo") {
+    const before = plan.buildPlan(store.getMessages(), store.getQuestions(), store.getState().settings);
     const last = store.undoAnswer();
+    if (last) {
+      const after = plan.buildPlan(store.getMessages(), store.getQuestions(), store.getState().settings);
+      recomputeMoved(before, after);
+    } else {
+      refreshPlan();
+    }
     sendJson(res, 200, { ok: true, undone: last });
   } else if (req.method === "POST" && url.pathname === "/link") {
     linker.runLinker().then((r) => {
+      refreshPlan();
       sendJson(res, 200, { ok: true, questions: store.getQuestions().length, result: r });
     }).catch(() => {
       sendText(res, 500, "Linker failed.");
     });
   } else if (req.method === "POST" && url.pathname === "/clear") {
     store.clearAll();
+    whatMoved = [];
+    newKeys = new Set();
+    refreshPlan();
     sendJson(res, 200, { ok: true });
   } else {
     sendText(res, 404, "Not found.");

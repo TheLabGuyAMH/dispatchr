@@ -1,6 +1,74 @@
-// Job panel: opens over the right side. No destination field for now.
-window.JobPanel = {
-  show: function (root, msg) {
+// Job panel: opens over the right side. Shows Ends up and the reply with
+// the closing line for where the job ended up.
+window.JobPanel = (function () {
+  var CLOSING = {
+    "On trucks": {
+      English: "You are on today's schedule.",
+      Spanish: "Usted está en la agenda de hoy.",
+    },
+    "Urgent replies waiting": {
+      English: "Every truck is booked right now. We will call you as soon as one opens up.",
+      Spanish: "Todos los camiones están ocupados en este momento. Le llamaremos en cuanto haya uno disponible.",
+    },
+    "Not today": {
+      English: "We cannot get to this today. We will call you to set a day.",
+      Spanish: "No podemos atenderlo hoy. Le llamaremos para fijar un día.",
+    },
+  };
+
+  function isSpanish(language) {
+    return (language || "").trim().toLowerCase().includes("spanish");
+  }
+
+  function isHazard(r) {
+    return Boolean(r && (r.tag || r.hazard === "gas" || r.hazard === "carbon monoxide"));
+  }
+
+  function fullReply(r, pile) {
+    if (!r) return "";
+    var draft = r.reply || "";
+    if (isHazard(r)) return draft;
+    var pair = CLOSING[pile];
+    if (!pair) return draft;
+    var line = pair[isSpanish(r.language) ? "Spanish" : "English"];
+    if (!line) return draft;
+    if (!draft) return line;
+    return draft + " " + line;
+  }
+
+  function findEnd(msg, state) {
+    if (!state) return null;
+    if (state.endsUp && state.endsUp[msg.number]) return state.endsUp[msg.number];
+    var plan = state.plan || [];
+    for (var i = 0; i < plan.length; i++) {
+      if ((plan[i].messages || []).indexOf(msg.number) !== -1) {
+        return {
+          pile: plan[i].pile, truck: plan[i].truck, stop: plan[i].stop,
+          isNew: plan[i].isNew, fullReply: null,
+        };
+      }
+    }
+    var aside = state.setAside || [];
+    if (aside.indexOf(msg.number) !== -1) return { pile: "Set aside", truck: null, stop: null, isNew: false, fullReply: null };
+    return null;
+  }
+
+  function endsUpText(msg, r, end) {
+    if (!r || msg.status === "Waiting to be read") return "Waiting to be read";
+    if (end) {
+      if (end.pile === "Set aside") return "Set aside";
+      if (end.pile === "On trucks") {
+        var t = "On trucks — Truck " + end.truck + ", stop " + end.stop;
+        if (end.isNew) t += " (New)";
+        return t;
+      }
+      return end.pile;
+    }
+    if (r && (r.kind === "spam" || r.kind === "wrong number")) return "Set aside";
+    return "Not yet placed";
+  }
+
+  function show(root, msg, state) {
     function h(tag, cls, text) {
       var el = document.createElement(tag);
       if (cls) el.className = cls;
@@ -17,7 +85,10 @@ window.JobPanel = {
     else if (r && msg.phone && r.phone === "unknown") phone = msg.phone;
     var place = r && r.place && r.place !== "unknown" ? r.place : "No address given";
     var what = r ? (isJob ? r.problem || "" : "Not a job") : "Not yet read";
-    var reply = r && r.reply ? r.reply : "";
+    var end = findEnd(msg, state);
+    var reply = "";
+    if (end && end.fullReply) reply = end.fullReply;
+    else reply = fullReply(r, end ? end.pile : null);
     var urgencyColors = { emergency: "var(--emergency)", "same day": "var(--sameday)", routine: "var(--routine)" };
     var dotCls = { emergency: "dot dot-emergency", "same day": "dot dot-sameday", routine: "dot dot-routine" };
     var labels = { emergency: "Emergency", "same day": "Same day", routine: "Routine" };
@@ -54,6 +125,7 @@ window.JobPanel = {
     field("How urgent", urgent);
     var tag = r && r.tag ? r.tag : r && r.hazard === "gas" ? "Gas" : r && r.hazard === "carbon monoxide" ? "Carbon monoxide" : "";
     if (tag) field("Tag", h("span", "jp-value", tag));
+    field("Ends up", h("span", "jp-value", endsUpText(msg, r, end)));
     panel.appendChild(fields);
 
     panel.appendChild(h("p", "jp-heading", "What they said"));
@@ -96,8 +168,10 @@ window.JobPanel = {
       if (e.target === overlay) window.JobPanel.close(root);
     });
     root.appendChild(overlay);
-  },
-  close: function (root) {
-    root.innerHTML = "";
-  },
-};
+  }
+
+  return {
+    show: show,
+    close: function (root) { root.innerHTML = ""; },
+  };
+})();

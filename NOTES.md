@@ -4,11 +4,12 @@ Map of the project. One line per file, one line per server address, run commands
 
 ## Files
 
-- `server.js` — local server: the app, POST /incoming, GET /state, reader queue, hazard recheck on start, linker run, answer/undo.`
+- `server.js` — local server: the app, POST /incoming, GET /state, reader queue, hazard recheck on start, linker run, answer/undo, plan cache and whatMoved.`
+- `plan.js` — the plan (section F): code only, no AI. Pure buildPlan, comparePlans, closing lines; used by server.js and checks.js.
 - `linker.js` — the linker: prompt, linker code checks 1, 2, 3, 4 (section E), 5 second idle run.
 - `reader.js` — the reader: prompt, reader code checks 1, 2, 3, 4, 5.
 - `hazard.js` — gas and carbon monoxide: the hazard check and the fixed wording (section D).
-- `checks.js` — self-checks for the hazard check and the linker checks (no AI); run with `node checks.js`.
+- `checks.js` — self-checks for the hazard check, the linker checks and the plan checks (no AI); run with `node checks.js`.
 - `meta.js` — calls to Meta, the usage log, the daily cost limit.
 - `data.js` — saved messages, questions, answers and settings in the data folder as JSON.
 - `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
@@ -17,8 +18,8 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/screens/home.js` — Home screen: title only for now.
 - `public/screens/questions.js` — Questions screen: plain list (kind, names, quotes, who to ask, question).
 - `public/screens/trucks.js` — Trucks screen: title only for now.
-- `public/screens/messages.js` — Messages screen: "All" tab only, urgency word in the fourth column.
-- `public/screens/job-panel.js` — the job panel: fields, hazard Tag, what they said, reply, Text/Call/Copy.
+- `public/screens/messages.js` — Messages screen: five tabs with counts (All and the four piles), fourth column is where the message ended up.
+- `public/screens/job-panel.js` — the job panel: fields, hazard Tag, Ends up, what they said, reply with closing line, Text/Call/Copy.
 - `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
 - `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
 - `public/screens/settings.js` — the Settings panel: numbers, sample loader, Clear everything, links, Look for links again.
@@ -41,7 +42,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /inquiry.js` — inquiry form behaviour code.
 - `GET /sample/messages.json` — the 23 fictional messages as JSON (for the Settings button).
 - `POST /incoming` — takes one new message (JSON: text, phone, sample), answers with its number.
-- `GET /state` — whole state as JSON: messages, questions (with answers), plan, piles, settings, usage totals, version.
+- `GET /state` — whole state as JSON: messages, questions (with answers), plan (ordered jobs with truck/stop/pile), piles (five counts), setAside, endsUp (per message), whatMoved (latest answer), settings, usage totals, version.
 - `POST /settings` — saves settings (JSON: trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0), answers with saved settings.
 - `POST /link` — runs the linker now, answers { ok: true, questions }.
 - `POST /answer` — saves an answer (JSON: id, answer "yes" / "no" / "not-sure"), answers { ok: true, question }.
@@ -51,7 +52,7 @@ Map of the project. One line per file, one line per server address, run commands
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check plan.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
 - Self-checks (no AI, no cost): `node checks.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 - Load sample: `node sample/load.js` (port 3000, or `PORT`).
@@ -87,5 +88,10 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 6: answer values are `yes`, `no` and `not-sure` (section G leaves the names to us); `POST /answer` also accepts `not sure` and `not sure yet` and stores them as `not-sure`, which moves the question to the end. The left rail counts questions with no answer (`answer` is null), so `not-sure` counts as answered for the badge.
 - Piece 6: the linker auto-runs 5 seconds after the reader queue drains and on `POST /link`; with fewer than two jobs it skips the model call and clears unanswered questions. `server.js` is 222 lines (over the 200 aim) because the answer and link routes were added without moving the working queue.
 - Piece 6: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen, tried with `NO_AI=1 PORT=3999`), so routing and the linker were verified with `node checks.js` and direct `data.js` probes, not by starting the server.
+- Piece 7: `plan.js` is the plan (section F) with no AI and no requires. It exposes `buildPlan`, `comparePlans`, `closingFor`, `replyWithClosing`. A yes joins by union-find (either kind joins, overlapping yeses merge); a joined job takes the most urgent urgency, that job's problem, the first known place, names joined with "and", tag "N messages", arrival by smallest number. Jobs sort by urgency then arrival and are dealt round-robin onto trucks; overflow emergencies/same-days go to "Urgent replies waiting" and routine to "Not today".
+- Piece 7: the five tabs are All plus the four piles (All counts all messages; the pile tabs filter by `endsUp[pile]`, with "Could not be read" filed under its fallback pile but still showing its status in the fourth column). Messages still waiting are not in any pile, so the four piles sum to the number of read messages (equal to the total once all are read). The fourth column for truck jobs reads "On trucks — Truck X, stop Y" with " (New)" when new, so both pile and stop are visible; other piles read as the pile name.
+- Piece 7: the reply draft stored on the reading is unchanged; the plan adds the closing line by current pile and each message's own language (`endsUp.fullReply`/`closingLine`), with no closing for hazard replies (tag or gas/CO hazard). The job panel prefers `endsUp.fullReply` and otherwise adds the closing itself ("Ends up" is the pile with truck/stop and New). No closing for "Set aside".
+- Piece 7: `whatMoved` and the New marks live in server memory for the latest answer/undo (compared immediately before and after the mutation); reads, settings, link and clear refresh the plan but keep the latest answer's whatMoved. Clear also resets whatMoved and New. "Moved to <pile>." is used when a waiting job changes between Urgent and Not today; truck gain/move/loss use the three spec sentences. "Need your answer" counts questions with `answer` null, so "not-sure" is not counted (as for the rail badge).
+- Piece 7: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen, tried with `NO_AI=1 PORT=3998 DATA_DIR=data-check`), so the plan was verified with `node checks.js` (11 pass) and direct `plan.js` probes, not by starting the server.
 
 ## Not done
