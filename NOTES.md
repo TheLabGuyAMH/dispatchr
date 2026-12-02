@@ -16,6 +16,9 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/screens/trucks.js` — Trucks screen: title only for now.
 - `public/screens/messages.js` — Messages screen: "All" tab only, urgency word in the fourth column.
 - `public/screens/job-panel.js` — the job panel: fields, what they said, reply, Text/Call/Copy.
+- `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
+- `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
+- `public/screens/settings.js` — the Settings panel: numbers, sample/links switched off, Clear everything, links.
 - `NOTES.md` — this map.
 
 ## Addresses
@@ -28,13 +31,18 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /screens/trucks.js` — Trucks screen code.
 - `GET /screens/messages.js` — Messages screen code.
 - `GET /screens/job-panel.js` — job panel code.
+- `GET /screens/settings.js` — Settings panel code.
+- `GET /inquiry` — the customer's inquiry form page.
+- `GET /inquiry.js` — inquiry form behaviour code.
 - `POST /incoming` — takes one new message (JSON: text, phone, sample), answers with its number.
 - `GET /state` — whole state as JSON: messages, questions, plan, piles, settings, usage totals, version.
+- `POST /settings` — saves settings (JSON: trucks 1-8, stopsPerTruck 1-6, dailyLimit >= 0), answers with saved settings.
+- `POST /clear` — clears all messages, keeps settings, never touches the record of AI use, answers { ok: true }.
 
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 
 ## Choices made
@@ -51,5 +59,10 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 2: sample messages are spotted by the stored channel "Sample", which shows "Fictional sample messages" in the top bar. The "Settings" link is present but does nothing until the Settings piece.
 - Piece 2: the job panel leaves out "Ends up" as asked. Unknown fields show "No address given", "No phone given" and "No name given" (from kit/3-look.md); a message that was not read shows "Not yet read" for "What" and "How urgent", and "No reply yet." for the reply box. Gas and carbon monoxide replies already use the fixed safety wording line from kit/4-screens.md. "What they said" is plain text (not a quote box); only the reply uses the quote box.
 - Piece 2: the live server check was again skipped — the sandbox blocks listening sockets, so the app was verified by syntax checks, file and route checks, colour and banned-word checks, not by opening it.
+- Piece 3: settings keys are `trucks` (default 2), `stopsPerTruck` (default 3) and `dailyLimit` (default 0.50 from piece 1); `POST /settings` is the chosen name for changing settings (section G leaves names to us).
+- Piece 3: `POST /clear` empties messages and resets the next number, keeps settings, and never touches `usage.jsonl` (meta.js owns that file; the clear code never opens it).
+- Piece 3: the app now redraws only when the `version` in `/state` changes (section G); `addMessage` already bumps the version, so a message from `/inquiry` appears on Messages by itself within the 3 second refresh, no reload.
+- Piece 3: the Settings panel renders in its own root outside the work area, so the 3 second redraw never wipes it while it is open; "Load the sample morning" and "Look for links again" are disabled buttons with the note "Coming soon".
+- Piece 3: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen), so the data layer (settings save, clear keeps `usage.jsonl`) was verified directly with a throwaway probe, plus syntax, route and banned-word checks.
 
 ## Not done

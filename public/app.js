@@ -37,9 +37,16 @@
     fetch("/state")
       .then(function (resp) { return resp.json(); })
       .then(function (s) {
+        var changed = lastVersion === null || s.version !== lastVersion;
+        lastVersion = s.version;
         appState = s;
-        renderChrome();
-        renderWork();
+        // Section G: the page asks for the state every 3 seconds and redraws
+        // only when the change number is different. This is how a message
+        // from the inquiry form shows up by itself, with no reload.
+        if (changed) {
+          renderChrome();
+          renderWork();
+        }
       })
       .catch(function () {});
   }
@@ -57,9 +64,15 @@
       renderWork();
     });
   });
-  document.getElementById("settingsLink").addEventListener("click", function (e) { e.preventDefault(); });
+  document.getElementById("settingsLink").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.SettingsPanel.toggle(settingsRoot, appState, refresh);
+  });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") window.JobPanel.close(panelRoot);
+    if (e.key === "Escape") {
+      window.JobPanel.close(panelRoot);
+      settingsRoot.innerHTML = "";
+    }
   });
 
   refresh();

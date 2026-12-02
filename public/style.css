@@ -81,3 +81,46 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .dot-emergency { background: var(--emergency); }
 .dot-sameday { background: var(--sameday); }
 .dot-routine { background: var(--routine); }
+/* Inquiry form (customer page at /inquiry, no app frame) */
+.inquiry-body { align-items: center; padding: 40px 16px; }
+.inquiry-card { width: 520px; max-width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 28px; }
+.inq-shop { font-size: 15px; color: var(--ink-2); margin: 0 0 4px; }
+.inq-title { font-size: 28px; font-weight: 700; margin: 0 0 20px; }
+.inq-field { margin-bottom: 16px; }
+.inq-label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.inquiry-card textarea, .inquiry-card input[type="tel"] { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; }
+.inq-error { color: var(--emergency); font-size: 15px; margin: 0 0 12px; }
+.inq-send { width: 100%; }
+.inq-thanks { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.inq-demo { font-size: 13px; color: var(--ink-2); margin: 20px 0 0; }
+/* Settings panel (under the top bar, at the right) */
+.settings-panel { position: fixed; top: 52px; right: 10px; width: 320px; max-width: 92vw; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; z-index: 30; box-shadow: 0 10px 28px rgba(27, 33, 38, 0.18); }
+.set-field { margin-bottom: 12px; }
+.set-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.set-input { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; }
+.set-btn { display: block; width: 100%; margin-top: 12px; }
+.set-btn:disabled { cursor: default; opacity: 0.55; }
+.set-note { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
+.set-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.set-links a { font-size: 15px; color: var(--ink); }
+.inquiry-body { display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; }
+.inquiry-card { width: 520px; max-width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 28px 30px 22px; }
+.inq-shop { font-size: 15px; color: var(--ink-2); margin: 0 0 4px; }
+.inq-title { font-size: 28px; font-weight: 700; margin: 0 0 18px; }
+.inq-field { margin-bottom: 16px; }
+.inq-label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.inq-field textarea, .inq-field input { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); background: var(--paper); }
+.inq-field textarea { resize: vertical; }
+.inq-error { color: var(--emergency); font-size: 14px; margin: 0 0 12px; }
+.inq-send { min-width: 120px; }
+.inq-thanks { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
+.inq-demo { font-size: 13px; color: var(--ink-2); margin: 18px 0 0; }
+.settings-panel { position: fixed; top: 56px; right: 14px; width: 320px; max-width: calc(100vw - 28px); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; z-index: 50; }
+.set-field { margin-bottom: 12px; }
+.set-label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.set-input { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); }
+.set-btn { width: 100%; justify-content: flex-start; margin-top: 8px; }
+.set-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.set-note { font-size: 13px; color: var(--ink-2); margin: 6px 0 4px; }
+.set-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.set-links a { font-size: 13px; color: var(--ink-2); }
