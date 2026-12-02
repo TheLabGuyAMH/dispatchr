@@ -9,6 +9,7 @@ const reader = require("./reader");
 const hazard = require("./hazard");
 const linker = require("./linker");
 const plan = require("./plan");
+const usage = require("./usage");
 
 meta.loadEnv();
 
@@ -198,6 +199,12 @@ function handleAnswer(req, res) {
   });
 }
 
+function handleUsage(res) {
+  const page = usage.pageHtml(meta.totals(), meta.todayCost(), store.getState().settings.dailyLimit, meta.readLog());
+  res.writeHead(200, { "Content-Type": "text/html" });
+  res.end(page);
+}
+
 function sendFile(res, file, type) {
   fs.readFile(file, (e, data) => {
     if (e) {
@@ -218,6 +225,8 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(PUBLIC, "index.html"), "text/html");
   } else if (req.method === "GET" && url.pathname === "/inquiry") {
     sendFile(res, path.join(PUBLIC, "inquiry.html"), "text/html");
+  } else if (req.method === "GET" && url.pathname === "/usage") {
+    handleUsage(res);
   } else if (req.method === "GET" && url.pathname === "/inquiry.js") {
     sendFile(res, path.join(PUBLIC, "inquiry.js"), "text/javascript");
   } else if (req.method === "GET" && url.pathname === "/style.css") {

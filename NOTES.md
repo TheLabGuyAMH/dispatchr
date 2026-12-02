@@ -11,6 +11,8 @@ Map of the project. One line per file, one line per server address, run commands
 - `hazard.js` — gas and carbon monoxide: the hazard check and the fixed wording (section D).
 - `checks.js` — self-checks for the hazard check, the linker checks and the plan checks (no AI); run with `node checks.js`.
 - `meta.js` — calls to Meta, the usage log, the daily cost limit.
+- `usage.js` — the record of AI use (section H): the plain page at /usage with the totals at the top and a table of calls.
+- `README.md` — the stranger's readme: what Dispatchr is, how to run it, the checks, the record of AI use, the kit folder, what is real and what is not.
 - `data.js` — saved messages, questions, answers and settings in the data folder as JSON.
 - `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
 - `public/style.css` — all the styles in one file, kit colours as named variables.
@@ -41,6 +43,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `GET /screens/messages.js` — Messages screen code.
 - `GET /screens/job-panel.js` — job panel code.
 - `GET /screens/settings.js` — Settings panel code.
+- `GET /usage` — the record of AI use: totals at the top (calls, tokens in, tokens out, total cost, today's cost against the daily limit) and a table of calls (time, purpose, message numbers, tokens in, tokens out, cost, whether it worked). Linked from Settings as "Record of AI use"; not in the left rail.
 - `GET /inquiry` — the customer's inquiry form page.
 - `GET /inquiry.js` — inquiry form behaviour code.
 - `GET /sample/messages.json` — the 23 fictional messages as JSON (for the Settings button).
@@ -55,7 +58,7 @@ Map of the project. One line per file, one line per server address, run commands
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check plan.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/greenhand.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check linker.js`, `node --check meta.js`, `node --check plan.js`, `node --check usage.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/greenhand.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
 - Self-checks (no AI, no cost): `node checks.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 - Load sample: `node sample/load.js` (port 3000, or `PORT`).
@@ -109,4 +112,9 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 10: chip answers list one job per line ("Truck T, stop S: name" and plain names most urgent first, eight max then "and N more"); plan names stored as "unknown" show as "No name given" in this panel only.
 - Piece 10: verified with `node --check` on every changed file, `node checks.js` (all pass), a banned-word check, and throwaway DOM-stub probes over the real stored state (top line all three variants, five pile buttons with counts and stacks, the opening line all three variants, a newly read message, a just-answered question, both chips, and the >8 waiting cap); the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
 
+- Piece 11: the usage page is built on the server in `usage.js` (plain HTML, totals at the top, newest call first), served at `GET /usage`, and `meta.js` now also exports `readLog` for the table. Version 1 shows money at four places and ISO times as stored.
+- Piece 11: banned-word search over every user-shown file (public/ and README.md, plus the README's five real/not points, no emoji found). The only hit is the street name "Lane" in a fictional customer sample message, left as customer data (not app wording), as in earlier pieces. Verified with `node --check` on every changed file, `node checks.js` (all pass), a direct render of the usage page over the stored log (24 calls, totals and table rows correct), and a case-insensitive banned-word scan of public/ and README.md; the live server check was skipped — the sandbox blocks listening sockets, so the app was not opened in a browser.
+
 ## Not done
+
+- Nothing outstanding. Every fixed address, screen, code check and rule in kit/1-rules.md and kit/2-how-it-works.md is present in the app. The only known caveat is process, not app behaviour: the live-server check could not be run in this sandbox (listen blocked), so the final page was verified by rendering it against the stored log instead of opening it in a browser.

@@ -120,4 +120,4 @@ async function callModel(purpose, numbers, messages, schema) {
   }
 }
 
-module.exports = { loadEnv, callModel, todayCost, totals };
+module.exports = { loadEnv, callModel, todayCost, totals, readLog };
