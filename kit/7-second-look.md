@@ -220,3 +220,21 @@ Colours to add or change. Define each once, by name, as before.
 13. Do not change any words, the order of anything on a screen, or what
     any colour means. Do not add pictures other than Greenhand's, icons,
     emoji or new fonts.
+
+---
+
+## Section O. The words in the middle block (added after piece 20)
+
+The owner's words: "Fix the middle messages this morning it's the only
+one with no capital letters which is tacky".
+
+1. On Home's map, the dark block in the middle shows the total and, under
+   it, a short label. That label reads "Messages this morning", with a
+   capital M. It read "messages this morning" before.
+2. Nothing else about the block changes: its size, its colours, the total
+   and its place stay as they are.
+3. If the same words are repeated anywhere for screen readers or in a
+   check, they match the new label.
+
+This section wins over the picture `design/1-home.png` and over any
+earlier file that shows the label without a capital letter.
