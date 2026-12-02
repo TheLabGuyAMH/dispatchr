@@ -25,12 +25,12 @@ The `kit/` folder holds the owner's written instructions and design pictures tha
 
 ## What is real and what is not
 
-- the sample messages, and the shop name the app starts with, are fictional.
+- The sample messages, and the shop name the app starts with, are fictional.
 - Only the web inquiry form is connected. Calls, voicemail, texts and email are not connected.
 - The app sends nothing by itself. The owner sends every reply.
 - The AI model reads messages, drafts replies and proposes links. Plain code makes the truck plan.
 - The gas and carbon monoxide wording is fixed text that the model does not write.
-- typed questions to Greenhand are answered by the AI model from the day's messages and plan, and an answer can be wrong; the two tap questions are answered by plain code.
+- Typed questions to Greenhand are answered by the AI model from the day's messages and plan, and an answer can be wrong; the two tap questions are answered by plain code.
 
 ## How this was built
 

@@ -181,7 +181,7 @@ window.HomeScreen = (function () {
       var mid = h("div", "home-mid");
       var midFlip = prevTotal !== null && prevTotal !== total ? " count-flip" : "";
       mid.appendChild(h("span", "home-mid-num" + midFlip, String(total)));
-      mid.appendChild(h("span", "home-mid-sub", "messages this morning"));
+      mid.appendChild(h("span", "home-mid-sub", "Messages this morning"));
       map.appendChild(mid);
 
       var defs = [

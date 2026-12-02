@@ -154,6 +154,11 @@ Map of the project. One line per file, one line per server address, run commands
 - 3. fixed — incoming messages now cancel a pending linker timer, so the automatic link starts five seconds after readings finish and no new arrival.
 - 4. fixed — Greenhand 16px hand now built with SVG namespace and class set by attribute, so the green hand renders.
 
+## Review round 3
+
+- 1. fixed — Home middle label capitalised to "Messages this morning" (single instance, no screen-reader or check copy).
+- 2. fixed — README "What is real" bullets capitalised to "The sample messages" and "Typed questions", no other word changed.
+
 ## Not done
 
 - Nothing outstanding. Every fixed address, screen, code check and rule in kit/1-rules.md and kit/2-how-it-works.md is present in the app. The only known caveat is process, not app behaviour: the live-server check could not be run in this sandbox (listen blocked), so the final page was verified by rendering it against the stored log instead of opening it in a browser.
