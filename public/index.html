@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatchr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="hand" viewBox="0 0 24 24" fill="currentColor">
+<rect x="6.5" y="2" width="2.8" height="8.5" rx="1.4"/>
+<rect x="10" y="1" width="2.8" height="9.5" rx="1.4"/>
+<rect x="13.5" y="2" width="2.8" height="8.5" rx="1.4"/>
+<rect x="17" y="3.5" width="2.8" height="7" rx="1.4"/>
+<rect x="5.5" y="9" width="14" height="12" rx="3"/>
+<rect x="1" y="12" width="6" height="2.8" rx="1.4" transform="rotate(-35 4 13.5)"/>
+</symbol>
+</defs>
+</svg>
+<header class="topbar">
+<svg class="hand-22" aria-hidden="true"><use href="#hand"></use></svg>
+<span class="brand">Dispatchr</span>
+<span class="vrule" aria-hidden="true"></span>
+<span class="shop">Demo Plumbing &amp; AC</span>
+<span class="spacer"></span>
+<span class="sample-note" id="sampleNote" hidden>Fictional sample messages</span>
+<a class="settings-link" id="settingsLink" href="#">Settings</a>
+</header>
+<div class="body-row">
+<nav class="rail" aria-label="Screens">
+<button class="rail-item" data-screen="home">Home</button>
+<button class="rail-item" data-screen="questions">Questions<span class="pill" id="qCount" hidden></span></button>
+<button class="rail-item" data-screen="trucks">Trucks</button>
+<button class="rail-item" data-screen="messages">Messages</button>
+</nav>
+<main class="work" id="work"></main>
+<aside class="greenhand" aria-label="Greenhand">
+<div class="gh-header">
+<svg class="hand-28" aria-hidden="true"><use href="#hand"></use></svg>
+<div>
+<div class="gh-title">Greenhand</div>
+<div class="gh-sub">Answers about today's messages and jobs only</div>
+</div>
+</div>
+<div class="gh-body"></div>
+</aside>
+</div>
+<div id="panelRoot"></div>
+<script src="/screens/home.js"></script>
+<script src="/screens/questions.js"></script>
+<script src="/screens/trucks.js"></script>
+<script src="/screens/messages.js"></script>
+<script src="/screens/job-panel.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 // Dispatchr server. Run with: node server.js
-// Temp page at /, POST /incoming, GET /state. The reader queue lives here.
+// The app at /, POST /incoming, GET /state. The reader queue lives here.
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 const store = require("./data");
 const meta = require("./meta");
 const reader = require("./reader");
@@ -88,52 +90,30 @@ function stateJson() {
   };
 }
 
-const PAGE = [
-  "<!DOCTYPE html>",
-  '<html><head><meta charset="utf-8"><title>Dispatchr</title></head><body>',
-  "<h1>Dispatchr</h1>",
-  '<textarea id="text" rows="4" cols="60"></textarea>',
-  '<button id="send">Send</button>',
-  "<ul id=\"list\"></ul>",
-  '<p id="totals"></p>',
-  "<script>",
-  'var list = document.getElementById("list");',
-  'var totals = document.getElementById("totals");',
-  'function render(state) {',
-  "  list.textContent = \"\";",
-  "  state.messages.forEach(function (m) {",
-  "    var li = document.createElement(\"li\");",
-  "    var s = \"#\" + m.number + \" (\" + m.channel + \") \" + m.status + \": \";",
-  '    if (m.reading) {',
-  '      ["kind","name","phone","problem","place","urgency","language","hazard","reply"].forEach(function (f) {',
-  "        s += f + \"=\" + (m.reading[f] == null ? \"\" : m.reading[f]) + \"; \";",
-  "      });",
-  "    }",
-  "    s += \"Text: \" + m.text;",
-  "    li.textContent = s;",
-  "    list.appendChild(li);",
-  "  });",
-  '  var u = state.usage || { calls: 0, tokensIn: 0, tokensOut: 0, cost: 0 };',
-  '  totals.textContent = "Calls made: " + u.calls + ", tokens in: " + u.tokensIn + ", tokens out: " + u.tokensOut + ", total cost: $" + u.cost.toFixed(4);',
-  "}",
-  "function refresh() {",
-  "  fetch(\"/state\").then(function (r) { return r.json(); }).then(render).catch(function () {});",
-  "}",
-  'document.getElementById("send").addEventListener("click", function () {',
-  '  var t = document.getElementById("text").value;',
-  '  fetch("/incoming", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t, phone: "", sample: false }) })',
-  "    .then(function () { refresh(); });",
-  "});",
-  "refresh();",
-  "setInterval(refresh, 3000);",
-  "</script></body></html>",
-].join("\n");
+function sendFile(res, file, type) {
+  fs.readFile(file, (e, data) => {
+    if (e) {
+      sendText(res, 404, "Not found.");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": type });
+    res.end(data);
+  });
+}
+
+const PUBLIC = path.join(__dirname, "public");
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
+  const screen = url.pathname.match(/^\/screens\/(home|questions|trucks|messages|job-panel)\.js$/);
   if (req.method === "GET" && url.pathname === "/") {
-    res.writeHead(200, { "Content-Type": "text/html" });
-    res.end(PAGE);
+    sendFile(res, path.join(PUBLIC, "index.html"), "text/html");
+  } else if (req.method === "GET" && url.pathname === "/style.css") {
+    sendFile(res, path.join(PUBLIC, "style.css"), "text/css");
+  } else if (req.method === "GET" && url.pathname === "/app.js") {
+    sendFile(res, path.join(PUBLIC, "app.js"), "text/javascript");
+  } else if (req.method === "GET" && screen) {
+    sendFile(res, path.join(PUBLIC, "screens", screen[1] + ".js"), "text/javascript");
   } else if (req.method === "POST" && url.pathname === "/incoming") {
     handleIncoming(req, res);
   } else if (req.method === "GET" && url.pathname === "/state") {

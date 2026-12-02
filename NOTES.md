@@ -4,22 +4,37 @@ Map of the project. One line per file, one line per server address, run commands
 
 ## Files
 
-- `server.js` — local server: temp page, POST /incoming, GET /state, reader queue.
+- `server.js` — local server: the app, POST /incoming, GET /state, reader queue.
 - `reader.js` — the reader: prompt, reader code checks 1, 2, 3, 5 (check 4 later).
 - `meta.js` — calls to Meta, the usage log, the daily cost limit.
 - `data.js` — saved messages and settings in the data folder as JSON.
+- `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
+- `public/style.css` — all the styles in one file, kit colours as named variables.
+- `public/app.js` — the frame: 3 second refresh, rail switching, job panel open/close, Escape key.
+- `public/screens/home.js` — Home screen: title only for now.
+- `public/screens/questions.js` — Questions screen: title only for now.
+- `public/screens/trucks.js` — Trucks screen: title only for now.
+- `public/screens/messages.js` — Messages screen: "All" tab only, urgency word in the fourth column.
+- `public/screens/job-panel.js` — the job panel: fields, what they said, reply, Text/Call/Copy.
 - `NOTES.md` — this map.
 
 ## Addresses
 
-- `GET /` — temporary page: text box and Send button to /incoming, message list, log totals.
+- `GET /` — the app page (top bar, left rail, work area, Greenhand header).
+- `GET /style.css` — the one CSS file.
+- `GET /app.js` — the frame script.
+- `GET /screens/home.js` — Home screen code.
+- `GET /screens/questions.js` — Questions screen code.
+- `GET /screens/trucks.js` — Trucks screen code.
+- `GET /screens/messages.js` — Messages screen code.
+- `GET /screens/job-panel.js` — job panel code.
 - `POST /incoming` — takes one new message (JSON: text, phone, sample), answers with its number.
 - `GET /state` — whole state as JSON: messages, questions, plan, piles, settings, usage totals, version.
 
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check reader.js`, `node --check meta.js`, `node --check data.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 
 ## Choices made
@@ -29,5 +44,12 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 1: if Meta itself errors, the message becomes "Could not be read" with the same fallback reading as two bad readings.
 - Piece 1: state key names are `messages`, `questions`, `plan`, `piles`, `settings` (`dailyLimit` default 0.50), `usage`, and `version` (goes up on every change).
 - Piece 1: the live server check was skipped — the sandbox blocks listening sockets, so the server could not be started here (EPERM on listen). The data layer was verified directly instead; `.env` was never opened.
+- Piece 2: the two design pictures could be viewed, so the layout, colours, sizes and words in kit/3-look.md were matched against them, not from the written files alone.
+- Piece 2: the app opens on the Messages screen with the Messages rail item active.
+- Piece 2: the hand mark is one inline SVG symbol reused at 22 high in the top bar and 28 high in the Greenhand header, coloured green through the page colour. It looks like a hand well enough at those sizes, so the green square fallback was not needed.
+- Piece 2: Messages shows only the "All N" tab; the fourth column follows the piece brief: the urgency word ("Emergency", "Same day", "Routine") for a read job, "Set aside" for spam and wrong numbers, and the waiting status ("Waiting to be read" or "Could not be read") otherwise. A waiting row's job cell shows the first 60 characters of the message text.
+- Piece 2: sample messages are spotted by the stored channel "Sample" (message records keep no separate sample flag), which shows "Fictional sample messages" in the top bar. The "Settings" link is present but does nothing until the Settings piece.
+- Piece 2: the job panel leaves out "Ends up" as asked. Unknown fields show "No address given", "No phone given" and "No name given" (from kit/3-look.md); a message that was not read shows "Not yet read" for "What" and "How urgent", and "No reply yet." for the reply box. Gas and carbon monoxide replies already use the fixed safety wording line from kit/4-screens.md.
+- Piece 2: the live server check was again skipped — the sandbox blocks listening sockets, so the app was verified by syntax checks, file and route checks, colour and banned-word checks, not by opening it.
 
 ## Not done
