@@ -1,5 +1,7 @@
 # Dispatchr: the owner's changes after his first look (2026-12-02)
 
+From piece 18 on, `kit/7-second-look.md` replaces parts of this file: how the Home map is sized (it is no longer scaled to fit), the drawing and the Working state in section F, the limits in section D, and the place of the count beside "Questions". Where the two differ, that file wins.
+
 After pieces 1 to 11 and two review rounds, the owner opened the finished
 app and changed some decisions. This file holds them. Pieces 12 to 17
 build them. Each request names the sections of this file to read.

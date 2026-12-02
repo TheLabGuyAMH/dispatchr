@@ -1,0 +1,18 @@
+Piece 20 of 20: the look, a dispatcher's board.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/7-second-look.md: the top of the file and section N. Then read section H of kit/6-owner-changes.md and do what it says: read the frontend-design skill's main file only, do not open its references folder, and copy no code from anywhere.
+
+Build section N, all thirteen points, with the exact values it gives. The values in section N are fixed. The skill's advice is for the details section N leaves open: spacing, alignment, and hover, press and focus states.
+
+Work mostly in the stylesheet. Change as little script as you can. Work in small steps and keep the app working after each one:
+1. The colour names, the top bar and the left rail.
+2. The work area, cards, and the Home board and map.
+3. Greenhand's panel and the strip.
+4. Buttons, the job panel and Settings.
+5. The inquiry page (centre the card) and the usage page.
+
+Before you finish, check every screen's words against point 12: no white text on leaf under size 18, no pale text on a pale ground, no dark text on forest.
+
+Do not change the board's moving and zooming, the picture of Greenhand, or any words.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

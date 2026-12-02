@@ -1,0 +1,15 @@
+Piece 19 of 20: Greenhand as one picture, and the Questions count.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/7-second-look.md: the top of the file, section L and section M.
+
+Build section L:
+1. Write the one picture file, public/greenhand.svg, from the measurements in section L, point 2. Use exactly those shapes, places and colours. Do not improve on them.
+2. Show that one file, with an ordinary image element, everywhere the glove appears now, at the sizes in point 3, and as the browser tab icon. Make sure the server sends the file.
+3. Remove the old drawing, its copies and all of its moving parts.
+4. The Working state as point 4 says: the words, the three dots, and the picture rising and falling, only while a call to the AI model is really in flight. Keep the true in-flight record and GET /working exactly as they are.
+
+Then build section M: the count beside "Questions".
+
+Do not change colours of anything else in this piece. The next piece does the look.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

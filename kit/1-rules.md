@@ -19,6 +19,11 @@ kit files 2 to 5, from the pictures or from `NOTES.md`, that file wins.
 In those pieces you build what the request and that file ask for, even
 where it is new.
 
+After piece 17 the owner looked again. His second set of changes is in
+`kit/7-second-look.md`, for pieces 18 to 20. Where that file differs from
+this one, from kit files 2 to 6, from the pictures or from `NOTES.md`,
+that file wins.
+
 1. Customer messages arrive by themselves through a web inquiry form.
 2. An AI model reads each message and fills in a ticket: who, phone, what
    is wrong, where, how urgent, what language, and a reply draft.

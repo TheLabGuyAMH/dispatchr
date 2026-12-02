@@ -1,0 +1,18 @@
+Piece 18 of 20: the Home map becomes a board.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/7-second-look.md: the top of the file and section K.
+
+Build section K, all eleven points. Work mostly in public/screens/home.js and the stylesheet.
+
+Work in small steps and keep the app working after each one:
+1. Remove the scaling. Show the map at real size inside the board frame, with the dark block in the middle of the board.
+2. Dragging.
+3. The wheel: scrolling, then zooming.
+4. The four buttons.
+5. Make sure a redraw of Home keeps the place and the zoom.
+
+Take care with two things that are easy to get wrong. A drag that starts on a pile must move the map and must not open the pile. The refresh every three seconds, and showing or hiding Greenhand's panel, must not put the map back where it started or change its size.
+
+Do not change colours, and do not change the drawing of Greenhand, in this piece. Later pieces do that.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.
