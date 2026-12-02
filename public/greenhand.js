@@ -9,6 +9,9 @@ window.Greenhand = (function () {
   var prevAnswered = {};
   var prevStatus = {};
   var RANK = { emergency: 0, "same day": 1, routine: 2 };
+  var KEY = "dispatchr.ghHidden";
+  var hidden = false;
+  var pending = 0;
 
   function h(tag, cls, text) {
     var el = document.createElement(tag);
@@ -29,6 +32,52 @@ window.Greenhand = (function () {
 
   function scrollEnd() {
     record.scrollTop = record.scrollHeight;
+  }
+
+  function paintPending() {
+    var c = document.getElementById("ghCount");
+    if (!c) return;
+    c.textContent = String(pending);
+    c.hidden = pending <= 0;
+  }
+
+  function bump() {
+    if (!hidden) return;
+    pending += 1;
+    paintPending();
+  }
+
+  function setHidden(v, save) {
+    hidden = !!v;
+    if (document.body) document.body.classList.toggle("gh-hidden", hidden);
+    var header = document.getElementById("ghHeader");
+    var body = document.getElementById("ghBody");
+    var strip = document.getElementById("ghStrip");
+    var hideBtn = document.getElementById("hideGh");
+    var showBtn = document.getElementById("showGh");
+    if (header) header.hidden = hidden;
+    if (body) body.hidden = hidden;
+    if (strip) strip.hidden = !hidden;
+    if (hideBtn) hideBtn.hidden = hidden;
+    if (showBtn) showBtn.hidden = !hidden;
+    if (!hidden) {
+      pending = 0;
+      paintPending();
+    }
+    if (save === false) return;
+    try { localStorage.setItem(KEY, hidden ? "1" : "0"); } catch (e) {}
+  }
+
+  function initialHidden() {
+    try {
+      var v = localStorage.getItem(KEY);
+      if (v === "1") return true;
+      if (v === "0") return false;
+    } catch (e) {}
+    try {
+      if (window.innerWidth && window.innerWidth < 1100) return true;
+    } catch (e) {}
+    return false;
   }
 
   function openJobPanel(number) {
@@ -65,6 +114,7 @@ window.Greenhand = (function () {
     }
     entry.appendChild(col);
     record.appendChild(entry);
+    bump();
     scrollEnd();
   }
 
@@ -264,5 +314,21 @@ window.Greenhand = (function () {
 
   // Build the shell now; the opening line waits for the first state.
   if (document.getElementById("ghBody")) build();
-  return { update: update };
+  var hideBtn = document.getElementById("hideGh");
+  if (hideBtn && !hideBtn.__ghWired) {
+    hideBtn.__ghWired = true;
+    hideBtn.addEventListener("click", function () { setHidden(true); });
+  }
+  var showBtn = document.getElementById("showGh");
+  if (showBtn && !showBtn.__ghWired) {
+    showBtn.__ghWired = true;
+    showBtn.addEventListener("click", function () { setHidden(false); });
+  }
+  setHidden(initialHidden(), false);
+  return {
+    update: update,
+    setHidden: setHidden,
+    isHidden: function () { return hidden; },
+    getPending: function () { return pending; },
+  };
 })();

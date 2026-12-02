@@ -37,15 +37,19 @@
 <button class="rail-item" data-screen="messages">Messages</button>
 </nav>
 <main class="work" id="work"></main>
-<aside class="greenhand" aria-label="Greenhand">
-<div class="gh-header">
+<aside class="greenhand" id="greenhandAside" aria-label="Greenhand">
+<div class="gh-header" id="ghHeader">
 <svg class="hand-28" aria-hidden="true"><use href="#hand"></use></svg>
-<div>
+<div class="gh-head-text">
 <div class="gh-title">Greenhand</div>
 <div class="gh-sub">Answers about today's messages and jobs only</div>
 </div>
+<button class="gh-icon-btn" id="hideGh" type="button" title="Hide Greenhand" aria-label="Hide Greenhand"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <div class="gh-body" id="ghBody"></div>
+<div class="gh-strip" id="ghStrip" hidden>
+<span class="gh-strip-wrap"><button class="gh-show-btn" id="showGh" type="button" title="Show Greenhand" aria-label="Show Greenhand"><svg class="hand-28" aria-hidden="true"><use href="#hand"></use></svg></button><span class="gh-count" id="ghCount" hidden>0</span></span>
+</div>
 </aside>
 </div>
 <div id="panelRoot"></div>
