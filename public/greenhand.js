@@ -371,7 +371,7 @@ window.Greenhand = (function () {
     askInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") sendAsk();
     });
-    askBtn = h("button", "btn btn-dark btn-small", "Ask");
+    askBtn = h("button", "btn btn-green btn-small", "Ask");
     askBtn.setAttribute("type", "button");
     askBtn.addEventListener("click", sendAsk);
     askRow.appendChild(askInput);

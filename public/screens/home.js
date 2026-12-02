@@ -171,11 +171,11 @@ window.HomeScreen = (function () {
       var map = h("div", "home-map");
       map.innerHTML =
         '<svg class="home-lines" aria-hidden="true">' +
-        '<line x1="380" y1="220" x2="380" y2="58" stroke="var(--hand)" stroke-width="2"/>' +
-        '<line x1="380" y1="220" x2="145" y2="220" stroke="var(--rule)" stroke-width="2"/>' +
-        '<line x1="380" y1="220" x2="615" y2="220" stroke="var(--rule)" stroke-width="2"/>' +
-        '<line x1="380" y1="220" x2="195" y2="375" stroke="var(--rule)" stroke-width="2"/>' +
-        '<line x1="380" y1="220" x2="565" y2="375" stroke="var(--rule)" stroke-width="2"/>' +
+        '<line x1="380" y1="220" x2="380" y2="58" stroke="var(--leaf)" stroke-width="3"/>' +
+        '<line x1="380" y1="220" x2="145" y2="220" stroke="var(--rule)" stroke-width="3"/>' +
+        '<line x1="380" y1="220" x2="615" y2="220" stroke="var(--rule)" stroke-width="3"/>' +
+        '<line x1="380" y1="220" x2="195" y2="375" stroke="var(--rule)" stroke-width="3"/>' +
+        '<line x1="380" y1="220" x2="565" y2="375" stroke="var(--rule)" stroke-width="3"/>' +
         "</svg>";
 
       var mid = h("div", "home-mid");
