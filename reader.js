@@ -1,7 +1,7 @@
-// The reader: one call to the model per message, then code checks 1, 2, 3, 5.
-// Check 4 (hazard) comes in a later piece.
+// The reader: one call to the model per message, then code checks 1, 2, 3, 4, 5.
 const meta = require("./meta");
 const store = require("./data");
+const hazard = require("./hazard");
 
 const SCHEMA = {
   type: "object",
@@ -87,9 +87,10 @@ async function readOne(message) {
     store.setReading(message.number, { ...FALLBACK }, "Could not be read");
     return;
   }
-  // Checks 2, 3 and 5. Check 4 (hazard) comes in a later piece.
+  // Checks 2, 3, 4 and 5.
   reading.phone = checkPhone(reading.phone, message);
   if (!["emergency", "same day", "routine"].includes(reading.urgency)) reading.urgency = "same day";
+  hazard.applyHazard(reading, message.text);
   reading.name = trimField(reading.name, 60);
   reading.problem = trimField(reading.problem, 60);
   reading.place = trimField(reading.place, 80);

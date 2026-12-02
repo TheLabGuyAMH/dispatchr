@@ -4,8 +4,10 @@ Map of the project. One line per file, one line per server address, run commands
 
 ## Files
 
-- `server.js` — local server: the app, POST /incoming, GET /state, reader queue.
-- `reader.js` — the reader: prompt, reader code checks 1, 2, 3, 5 (check 4 later).
+- `server.js` — local server: the app, POST /incoming, GET /state, reader queue, hazard recheck on start.
+- `reader.js` — the reader: prompt, reader code checks 1, 2, 3, 4, 5.
+- `hazard.js` — gas and carbon monoxide: the hazard check and the fixed wording (section D).
+- `checks.js` — self-checks for the hazard check (no AI); run with `node checks.js`.
 - `meta.js` — calls to Meta, the usage log, the daily cost limit.
 - `data.js` — saved messages and settings in the data folder as JSON.
 - `public/index.html` — the app shell: top bar, left rail, work area, Greenhand header, one hand drawing.
@@ -15,7 +17,7 @@ Map of the project. One line per file, one line per server address, run commands
 - `public/screens/questions.js` — Questions screen: title only for now.
 - `public/screens/trucks.js` — Trucks screen: title only for now.
 - `public/screens/messages.js` — Messages screen: "All" tab only, urgency word in the fourth column.
-- `public/screens/job-panel.js` — the job panel: fields, what they said, reply, Text/Call/Copy.
+- `public/screens/job-panel.js` — the job panel: fields, hazard Tag, what they said, reply, Text/Call/Copy.
 - `public/inquiry.html` — the customer's inquiry form page (no app frame), posts to /incoming.
 - `public/inquiry.js` — the inquiry form behaviour: send, thanks, error.
 - `public/screens/settings.js` — the Settings panel: numbers, sample loader, Clear everything, links.
@@ -45,7 +47,8 @@ Map of the project. One line per file, one line per server address, run commands
 ## Commands
 
 - Run: `node server.js` (port 3000, or `PORT`).
-- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check meta.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
+- Check: `node --check server.js`, `node --check data.js`, `node --check reader.js`, `node --check hazard.js`, `node --check meta.js`, `node --check checks.js`, `node --check public/app.js`, `node --check public/inquiry.js`, `node --check public/screens/home.js`, `node --check public/screens/questions.js`, `node --check public/screens/trucks.js`, `node --check public/screens/messages.js`, `node --check public/screens/job-panel.js`, `node --check public/screens/settings.js`, `node --check sample/load.js`.
+- Self-checks (no AI, no cost): `node checks.js`.
 - Check run (no AI, no cost): `NO_AI=1 PORT=3998 DATA_DIR=data-check node server.js`.
 - Load sample: `node sample/load.js` (port 3000, or `PORT`).
 
@@ -72,5 +75,9 @@ Map of the project. One line per file, one line per server address, run commands
 - Piece 4: messages are saved as channel "Sample" via `addMessage` when `sample` is true, which the top bar already spots to show "Fictional sample messages"; no change to the top bar was needed.
 - Piece 4: the loader runs two ways — the Settings button fetches `GET /sample/messages.json` (new server route) and posts to `/incoming` sequentially with 500ms gaps, and `node sample/load.js` reads the same file from disk and posts the same way using the `PORT` variable or 3000.
 - Piece 4: the live server check was again skipped — the sandbox blocks background listen (no `setsid` on macOS), so the loader was verified by syntax check and by inspecting the message file, not by running `node sample/load.js` (as the brief forbids it).
+- Piece 5: the fixed wording is the four strings from section D copied word for word (including "go back in"), kept in `hazard.js`; Spanish means the reading's language is Spanish, checked in any letter case.
+- Piece 5: a hazard reading also gets a `tag` field ("Gas" or "Carbon monoxide"); the model's hazard field is set to the kind found, so the job panel shows the Tag row and the line "Fixed safety wording. You send it. Nothing goes out on its own." under the reply.
+- Piece 5: the startup recheck runs before listening and only touches "Read" messages, by code alone, even with `NO_AI=1`; it saved a change only when the hazard check actually changed the reading. Verified on the stored data without starting the server (2 hazard messages change to the fixed wording and tag; the rest untouched), plus `node checks.js` (both checks pass).
+- Piece 5: the live server check was again skipped — the sandbox blocks listening sockets (EPERM on listen), so the server was not started.
 
 ## Not done

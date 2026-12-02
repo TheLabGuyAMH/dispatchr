@@ -6,6 +6,7 @@ const path = require("path");
 const store = require("./data");
 const meta = require("./meta");
 const reader = require("./reader");
+const hazard = require("./hazard");
 
 meta.loadEnv();
 
@@ -157,7 +158,18 @@ const server = http.createServer((req, res) => {
   }
 });
 
+// Messages read before the hazard check existed get it once here, by code only. No call to Meta.
+function recheckStored() {
+  for (const msg of store.getMessages()) {
+    if (msg.status !== "Read" || !msg.reading) continue;
+    const before = JSON.stringify(msg.reading);
+    hazard.applyHazard(msg.reading, msg.text);
+    if (JSON.stringify(msg.reading) !== before) store.setReading(msg.number, msg.reading, "Read");
+  }
+}
+
 const PORT = process.env.PORT || 3000;
+recheckStored();
 server.listen(PORT, "127.0.0.1", () => {
   console.log("Dispatchr listening on 127.0.0.1:" + PORT);
   pump();

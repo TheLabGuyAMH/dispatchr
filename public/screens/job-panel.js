@@ -52,6 +52,8 @@ window.JobPanel = {
       urgent.textContent = msg.status;
     }
     field("How urgent", urgent);
+    var tag = r && r.tag ? r.tag : r && r.hazard === "gas" ? "Gas" : r && r.hazard === "carbon monoxide" ? "Carbon monoxide" : "";
+    if (tag) field("Tag", h("span", "jp-value", tag));
     panel.appendChild(fields);
 
     panel.appendChild(h("p", "jp-heading", "What they said"));
@@ -59,7 +61,7 @@ window.JobPanel = {
     panel.appendChild(h("p", "jp-heading", "Reply ready to send"));
     panel.appendChild(h("p", "jp-quote", reply || "No reply yet."));
     if (reply) {
-      var note = r && (r.hazard === "gas" || r.hazard === "carbon monoxide")
+      var note = tag
         ? "Fixed safety wording. You send it. Nothing goes out on its own."
         : "Drafted by Greenhand, for you to send. You send it. Nothing goes out on its own.";
       panel.appendChild(h("p", "jp-note", note));
