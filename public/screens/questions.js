@@ -67,7 +67,7 @@ window.QuestionsScreen = (function () {
 
   function handMark() {
     var s = h("span", "q-hand");
-    s.innerHTML = '<svg class="hand-22" aria-hidden="true"><use href="#hand"></use></svg>';
+    s.innerHTML = '<svg class="hand-22" aria-hidden="true"><use href="#greenhand"></use></svg>';
     return s;
   }
 

@@ -246,6 +246,8 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(__dirname, "sample", "messages.json"), "application/json");
   } else if (req.method === "POST" && url.pathname === "/incoming") {
     handleIncoming(req, res);
+  } else if (req.method === "GET" && url.pathname === "/working") {
+    sendJson(res, 200, { calls: meta.inflight() });
   } else if (req.method === "GET" && url.pathname === "/state") {
     sendJson(res, 200, stateJson());
   } else if (req.method === "POST" && url.pathname === "/settings") {

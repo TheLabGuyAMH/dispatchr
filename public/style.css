@@ -15,6 +15,7 @@
   --pink-edge: #b96b80;
   --aside: #dde3e7;
   --hand: #1a6b44;
+  --hand-dark: #124a2f;
   --hand-soft: #dcefe2;
   --hand-mist: #eef7f1;
   --emergency: #b42318;
@@ -260,3 +261,36 @@ body.gh-hidden .greenhand { width: 52px; }
 .pile-urgent { background: var(--canary); border: 1px solid var(--canary-edge); }
 .pile-nottoday { background: var(--pink); border: 1px solid var(--pink-edge); }
 .pile-aside { background: var(--aside); border: 1px solid var(--rule); }
+/* Greenhand the character (section F): glove with eyes, three states. */
+.hand-36 { width: 36px; height: 36px; color: var(--hand); flex: none; }
+.gh-char { position: relative; width: 54px; height: 70px; flex: none; display: flex; justify-content: center; align-items: flex-start; }
+.gh-head-icon { height: 48px; width: auto; color: var(--hand); display: block; }
+.gh-finger, .gh-palm, .gh-thumb { fill: var(--hand); }
+.gh-cuff { fill: var(--hand-dark); }
+.gh-rib { stroke: var(--hand-soft); stroke-width: 1.5; }
+.gh-eye ellipse { fill: var(--ink); }
+.gh-hi { fill: var(--paper); }
+.gh-glove { transform-box: fill-box; transform-origin: 50% 92%; transition: transform 0.2s ease-out; }
+.gh-eyes { transition: transform 0.2s ease-out; }
+.gh-eye { transform-box: fill-box; transform-origin: center; animation: gh-blink 4.5s ease-in-out infinite; }
+@keyframes gh-blink { 0%, 92% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } 98%, 100% { transform: scaleY(1); } }
+.gh-keyboard { position: absolute; left: 2px; right: 2px; bottom: 0; height: 22px; background: var(--ink-2); border-radius: 5px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; transform: translateY(12px); opacity: 0; transition: transform 0.22s ease-out, opacity 0.22s ease-out; }
+.gh-krow { display: flex; gap: 3px; flex: 1; }
+.gh-krow i { flex: 1; background: var(--surface-top); border-radius: 2px; display: block; }
+.gh-finger { transform-box: fill-box; transform-origin: top center; }
+.gh-char.gh-noticed .gh-glove { animation: gh-wave 1s ease-out 1; }
+@keyframes gh-wave { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-13deg); } 60% { transform: rotate(9deg); } }
+.gh-char.gh-noticed .gh-eye, .gh-char.gh-working .gh-eye { animation: none; }
+.gh-char.gh-working .gh-glove { transform: rotate(9deg) translateY(3px); }
+.gh-char.gh-working .gh-eyes { transform: translateY(2.5px); }
+.gh-char.gh-working .gh-keyboard { transform: translateY(0); opacity: 1; }
+.gh-char.gh-working .gh-finger { animation: gh-tap 0.7s ease-in-out infinite; }
+.gh-char.gh-working .gh-finger.f2 { animation-delay: 0.12s; }
+.gh-char.gh-working .gh-finger.f3 { animation-delay: 0.24s; }
+.gh-char.gh-working .gh-finger.f4 { animation-delay: 0.36s; }
+@keyframes gh-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gh-glove, .gh-eyes, .gh-eye, .gh-finger, .gh-keyboard { animation: none !important; transition: none !important; }
+  .gh-char.gh-noticed .gh-glove { transform: rotate(-10deg); }
+  .gh-char.gh-working .gh-keyboard { transform: translateY(0); }
+}

@@ -192,4 +192,25 @@ function mkJob(n, urgency, name, kind, language) {
   console.log("  back moved=" + JSON.stringify(back.moved));
 }
 
+// In-flight record (section F): with NO_AI=1 a call never registers, and
+// the record stays empty. A made-up begin/end here is a test input, not a
+// call to a model.
+{
+  const meta = require("./meta");
+  process.env.NO_AI = "1";
+  const entry = meta.beginCall("read");
+  const calls = meta.inflight();
+  check("in-flight record is empty with NO_AI=1", entry === null && Array.isArray(calls) && calls.length === 0);
+  console.log("  with NO_AI=1 calls=" + JSON.stringify(calls));
+  delete process.env.NO_AI;
+  const live = meta.beginCall("read");
+  const during = meta.inflight();
+  meta.endCall(live);
+  check(
+    "in-flight record shows a call while it runs and is empty after",
+    live !== null && during.length === 1 && during[0].purpose === "read" && meta.inflight().length === 0
+  );
+  console.log("  during=" + JSON.stringify(during));
+}
+
 process.exitCode = failed ? 1 : 0;

@@ -48,9 +48,9 @@ window.HomeScreen = (function () {
         if (btn) btn.click();
       }
 
-      // Top line with the hand mark (28 high).
+      // Top line with the Greenhand character (36 high).
       var top = h("div", "home-top");
-      top.innerHTML = '<svg class="hand-28" aria-hidden="true"><use href="#hand"></use></svg>';
+      top.innerHTML = '<svg class="hand-36" aria-hidden="true"><use href="#greenhand"></use></svg>';
       var line = h("span", "home-line");
       if (total === 0) {
         line.textContent = "No messages yet. They will show up here by themselves.";

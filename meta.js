@@ -20,6 +20,28 @@ function loadEnv() {
 
 const API_URL = "https://api.meta.ai/v1/chat/completions";
 const MODEL = "muse-ember-1.0";
+
+// Calls to Meta that are in flight right now (section F), each with its
+// purpose. The page asks GET /working once a second to see this record,
+// so it learns about a call starting or ending within about one second.
+const inflightCalls = [];
+
+function beginCall(purpose) {
+  if (process.env.NO_AI === "1") return null;
+  const entry = { purpose };
+  inflightCalls.push(entry);
+  return entry;
+}
+
+function endCall(entry) {
+  const i = inflightCalls.indexOf(entry);
+  if (i !== -1) inflightCalls.splice(i, 1);
+}
+
+function inflight() {
+  if (process.env.NO_AI === "1") return [];
+  return inflightCalls.map((c) => ({ purpose: c.purpose }));
+}
 const PRICE_IN_PER_MILLION = 0.10;
 const PRICE_OUT_PER_MILLION = 0.50;
 
@@ -83,7 +105,9 @@ function mask(text) {
 
 // One call to Meta. Never throws: returns { ok, content, error, tokensIn, tokensOut }.
 async function callModel(purpose, numbers, messages, schema) {
+  if (process.env.NO_AI === "1") return { ok: false, error: "AI is off (NO_AI=1)." };
   const entry = { purpose, numbers, tokensIn: 0, tokensOut: 0, cost: 0, ok: false };
+  const live = beginCall(purpose);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
@@ -125,7 +149,8 @@ async function callModel(purpose, numbers, messages, schema) {
     return { ok: false, error: entry.error };
   } finally {
     clearTimeout(timer);
+    endCall(live);
   }
 }
 
-module.exports = { loadEnv, callModel, todayCost, totals, readLog };
+module.exports = { loadEnv, callModel, todayCost, totals, readLog, beginCall, endCall, inflight };

@@ -76,6 +76,20 @@
     }
   });
 
+  // Greenhand's Working state: the page asks once a second which calls to
+  // the model are in flight right now, so it learns of a start or an end
+  // within about one second (section F).
+  function pollWorking() {
+    fetch("/working")
+      .then(function (resp) { return resp.json(); })
+      .then(function (d) {
+        if (window.Greenhand && window.Greenhand.setWorking) window.Greenhand.setWorking(d.calls || []);
+      })
+      .catch(function () {});
+  }
+
   refresh();
   setInterval(refresh, 3000);
+  pollWorking();
+  setInterval(pollWorking, 1000);
 })();
