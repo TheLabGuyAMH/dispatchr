@@ -18,8 +18,12 @@ window.Greenhand = (function () {
   }
 
   function hand16() {
-    var s = h("svg", "gh-hand");
-    s.innerHTML = '<use href="#hand"></use>';
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("class", "gh-hand");
+    s.setAttribute("aria-hidden", "true");
+    var u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    u.setAttribute("href", "#hand");
+    s.appendChild(u);
     return s;
   }
 

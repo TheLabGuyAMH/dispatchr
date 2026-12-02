@@ -123,6 +123,7 @@ function handleIncoming(req, res) {
       sample: data.sample === true,
     });
     sendJson(res, 200, { number: msg.number });
+    if (linker.cancel) linker.cancel();
     pump();
   });
 }

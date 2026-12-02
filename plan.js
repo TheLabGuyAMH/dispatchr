@@ -43,6 +43,7 @@ function buildPlan(messages, questions, settings) {
   const byNum = new Map(msgs.map((m) => [m.number, m]));
   const aside = [];
   const jobMsgs = [];
+  const waiting = msgs.filter((m) => m.status === "Waiting to be read").length;
   for (const m of msgs) {
     if (!m.reading || m.status === "Waiting to be read") continue;
     if (m.reading.kind === "spam" || m.reading.kind === "wrong number") aside.push(m.number);
@@ -133,7 +134,7 @@ function buildPlan(messages, questions, settings) {
   const sum = (pile) => jobs.filter((j) => j.pile === pile).reduce((acc, j) => acc + j.messages.length, 0);
   const piles = {
     "On trucks": sum("On trucks"),
-    "Urgent replies waiting": sum("Urgent replies waiting"),
+    "Urgent replies waiting": sum("Urgent replies waiting") + waiting,
     "Not today": sum("Not today"),
     "Set aside": aside.length,
     "Need your answer": qs.filter((q) => q && (q.answer == null || q.answer === "not-sure")).length,

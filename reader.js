@@ -89,6 +89,9 @@ async function readOne(message) {
   }
   if (!reading) {
     const fallback = { ...FALLBACK };
+    const low = (message.text || "").toLowerCase();
+    const spanishHazard = ["huele a gas", "olor a gas", "fuga de gas", "monóxido", "monoxido"].some((p) => low.includes(p));
+    if (spanishHazard) fallback.language = "Spanish";
     hazard.applyHazard(fallback, message.text);
     store.setReading(message.number, fallback, "Could not be read");
     return;

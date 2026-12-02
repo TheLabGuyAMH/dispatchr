@@ -132,6 +132,13 @@ Map of the project. One line per file, one line per server address, run commands
 - 13. fixed — Messages Not today is pink and Urgent replies waiting is canary, instead of both paper.
 - 14. fixed — the two-ticket dashed line now reaches from ticket to ticket by cancelling the flex gaps.
 
+## Review round 2
+
+- 1. fixed — Waiting to be read now counts in Urgent replies waiting so the four piles sum to the total; still not scheduled and Messages still shows Waiting to be read with no ready reply.
+- 2. fixed — failed-reading fallback now uses Spanish hazard phrases to set language Spanish for the fixed wording, and the job panel shows Emergency for tagged hazard readings even when status is Could not be read.
+- 3. fixed — incoming messages now cancel a pending linker timer, so the automatic link starts five seconds after readings finish and no new arrival.
+- 4. fixed — Greenhand 16px hand now built with SVG namespace and class set by attribute, so the green hand renders.
+
 ## Not done
 
 - Nothing outstanding. Every fixed address, screen, code check and rule in kit/1-rules.md and kit/2-how-it-works.md is present in the app. The only known caveat is process, not app behaviour: the live-server check could not be run in this sandbox (listen blocked), so the final page was verified by rendering it against the stored log instead of opening it in a browser.

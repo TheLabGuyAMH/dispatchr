@@ -115,15 +115,15 @@ window.JobPanel = (function () {
     field("What", h("span", "jp-value", what));
     field("Where", h("span", "jp-value", place));
     field("Phone", h("span", "jp-value", phone || "No phone given"));
+    var tag = r && r.tag ? r.tag : r && r.hazard === "gas" ? "Gas" : r && r.hazard === "carbon monoxide" ? "Carbon monoxide" : "";
     var urgent = h("span", "jp-value");
-    if (msg.status === "Read" && r && labels[r.urgency]) {
+    if (r && labels[r.urgency] && (msg.status === "Read" || tag)) {
       urgent.appendChild(h("span", dotCls[r.urgency]));
       urgent.appendChild(document.createTextNode(labels[r.urgency]));
     } else {
       urgent.textContent = msg.status;
     }
     field("How urgent", urgent);
-    var tag = r && r.tag ? r.tag : r && r.hazard === "gas" ? "Gas" : r && r.hazard === "carbon monoxide" ? "Carbon monoxide" : "";
     if (tag) field("Tag", h("span", "jp-value", tag));
     field("Ends up", h("span", "jp-value", endsUpText(msg, r, end)));
     panel.appendChild(fields);

@@ -68,7 +68,7 @@ window.HomeScreen = {
     var defs = [
       { key: "Need your answer", name: "Need your answer", pos: "home-pos-need", pile: "pile-need", small: "Start here", smallCls: "home-small-need", go: function () { go("questions"); } },
       { key: "On trucks", name: "On trucks", pos: "home-pos-trucks", pile: "pile-trucks", small: trucksToday + " trucks today", go: function () { go("trucks"); } },
-      { key: "Urgent replies waiting", name: "Urgent replies waiting", pos: "home-pos-urgent", pile: "pile-urgent", small: "No truck today, reply is ready", go: function () { go("messages", "Urgent replies waiting"); } },
+      { key: "Urgent replies waiting", name: "Urgent replies waiting", pos: "home-pos-urgent", pile: "pile-urgent", small: "No truck today", go: function () { go("messages", "Urgent replies waiting"); } },
       { key: "Not today", name: "Not today", pos: "home-pos-nottoday", pile: "pile-nottoday", small: "Honest reply is ready", go: function () { go("messages", "Not today"); } },
       { key: "Set aside", name: "Set aside", pos: "home-pos-aside", pile: "pile-aside", small: "Spam or wrong number", go: function () { go("messages", "Set aside"); } },
     ];

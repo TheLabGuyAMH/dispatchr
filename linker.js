@@ -155,8 +155,13 @@ function schedule() {
   if (process.env.NO_AI === "1") return;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
+    timer = null;
     runLinker().catch(() => {});
   }, 5000);
 }
+function cancel() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+}
 
-module.exports = { checkProposals, runLinker, schedule, proposalId, normalize, buildMessages };
+module.exports = { checkProposals, runLinker, schedule, cancel, proposalId, normalize, buildMessages };

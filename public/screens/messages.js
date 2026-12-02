@@ -63,6 +63,7 @@ window.MessagesScreen = (function () {
   function pileOf(m, endsUp) {
     if (m.status !== "Read") {
       if (m.status === "Could not be read" && endsUp && endsUp[m.number]) return endsUp[m.number].pile;
+      if (m.status === "Waiting to be read") return "Urgent replies waiting";
       return null;
     }
     if (endsUp && endsUp[m.number]) return endsUp[m.number].pile;
