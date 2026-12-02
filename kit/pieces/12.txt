@@ -1,0 +1,12 @@
+Piece 12 of 17: the owner's first-look changes.
+
+The owner looked at the finished app and changed some decisions. Read kit/1-rules.md and NOTES.md. Then read, in kit/6-owner-changes.md: the top of the file, "What does not change", and sections A and B.
+
+Build:
+1. Section A: the shop's name as a setting, and the words "Demo" and "Fictional" off the screens.
+2. Section B: the five small fixes.
+3. Where a check in checks.js tests a decision that section A or B replaces, change that check so it tests the new decision. Add a check for B.3, the same name shown once.
+
+Do not open the pictures. Do not change how anything looks in this piece beyond what sections A and B say. Leave the README section "How this was built" exactly as it is.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

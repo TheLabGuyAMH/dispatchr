@@ -1,5 +1,11 @@
 # Dispatchr: the look
 
+From piece 12 on, `kit/6-owner-changes.md` replaces parts of this file:
+the shop name and the words "Fictional sample messages" in the top bar
+(its section A), the line about gradients, shadows and animation (its
+sections D and E), "The hand mark" (its section F), and "tap questions
+only" (its section G). Where the two differ, that file wins.
+
 The pictures in `kit/design/` show the approved design. Match them: the
 same parts, in the same places, with the same colours and sizes. This
 file gives the exact values so you do not have to guess from a picture.

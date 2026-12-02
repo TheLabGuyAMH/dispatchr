@@ -1,0 +1,15 @@
+Piece 13 of 17: hiding Greenhand's panel, and narrower windows.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/6-owner-changes.md: the top of the file, "What does not change", and section C.
+
+Build section C:
+1. The "Hide Greenhand" button, the slim strip with the "Show Greenhand" button, and the count on the strip.
+2. The work area taking the freed width, and the browser remembering the choice.
+3. Narrower windows: nothing overlaps and nothing scrolls sideways at any width from 1100 up, and the Home map scales to fit.
+4. The small things in point 7.
+
+Use the hand mark the app has today on the strip; a later piece redraws it. Keep the movement for a later piece too: in this piece the panel may simply close and open.
+
+Do not open the pictures.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

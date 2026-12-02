@@ -6,7 +6,18 @@ in the project folder, if it exists.
 ## What we are building
 
 Dispatchr is a web app for the owner of a small plumbing and
-air-conditioning shop. The demo shop is called "Demo Plumbing & AC".
+air-conditioning shop. The shop's name is a setting (see
+`kit/6-owner-changes.md`, section A).
+
+## The owner's changes of 2026-12-02 (pieces 12 and later)
+
+After pieces 1 to 11 and two review rounds, the owner looked at the
+finished app and changed some decisions. They are in
+`kit/6-owner-changes.md`. From piece 12 on, read the sections of that
+file that your request names. Where that file differs from this one, from
+kit files 2 to 5, from the pictures or from `NOTES.md`, that file wins.
+In those pieces you build what the request and that file ask for, even
+where it is new.
 
 1. Customer messages arrive by themselves through a web inquiry form.
 2. An AI model reads each message and fills in a ticket: who, phone, what
@@ -169,8 +180,9 @@ No made-up abilities
 - Only web inquiries arrive by themselves. No screen may say that calls,
   voicemail, texts or email are connected.
 - There is no login and there are no accounts. Do not add any.
-- Sample messages are fictional. Wherever sample messages are loaded,
-  the page shows the words "Fictional sample messages".
+- Sample messages are fictional. The README says so, and the owner says
+  so when he shows the app. The screens do not label them (the owner's
+  decision of 2026-12-02; see `kit/6-owner-changes.md`, section A).
 
 Words on screen
 

@@ -1,5 +1,11 @@
 # Dispatchr: the screens
 
+From piece 12 on, `kit/6-owner-changes.md` replaces parts of this file:
+the shop name and the bottom line on the inquiry form and the note in
+Settings (its section A), which screen opens first (its section B), and
+"There is no text box" in Greenhand's panel (its section G). Where the
+two differ, that file wins.
+
 Read only the sections the request names. Sizes and colours are in
 `kit/3-look.md`. The names and numbers in the examples below come from
 the pictures; the real app shows whatever is in the data.

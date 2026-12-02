@@ -1,0 +1,18 @@
+Piece 16 of 17: motion.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/6-owner-changes.md: the top of the file, "What does not change", section H and section E.
+
+Do what section H says first: read the two skills, and copy no code from anywhere.
+
+Build section E, in this order, checking that the app still works after each:
+1. Hover and press on everything that can be clicked.
+2. The job panel and Settings sliding in and out, and Greenhand's panel sliding when it is hidden and shown.
+3. The new screen easing in when the owner changes place from the rail.
+4. New lines in Greenhand's record, a newly arrived message, and a count that changes.
+5. Home's piles arriving, and the Questions screen after a yes.
+
+The rule that matters most: the page asks the server for the state every few seconds. A refresh that changes nothing moves nothing, and a refresh that changes one thing moves only that thing. If you cannot hold a movement to that rule, leave that movement out and note it in NOTES.md under "Choices made".
+
+When the visitor's computer asks for reduced motion, nothing moves.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

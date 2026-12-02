@@ -1,0 +1,16 @@
+Piece 17 of 17: typed questions to Greenhand.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/6-owner-changes.md: the top of the file, "What does not change", and section G. Read section C of kit/2-how-it-works.md again for how the reader's call and its code checks are made; the new call follows the same pattern.
+
+Build section G:
+1. On the server: the new address, its checks before any call, the one call to muse-ember-1.0, the code checks on the answer, the fixed lines for when things go wrong, and the line in usage.jsonl with the purpose "ask".
+2. On screen: the text box "Ask about today's jobs" with the button "Ask", the line under it, the question and the answer in the record, and the buttons that open the messages an answer rests on.
+3. While the answer is on its way, Greenhand shows Working with "Looking that up...". Piece 15 built that state and the record of calls in flight; add this call to that record.
+4. With NO_AI=1, or with no key, the text box is not shown and the server refuses a typed question without calling anything.
+5. The self-checks in point 15 of section G, and the README line in point 16.
+
+You never call the Meta API yourself. Check the code checks with made-up model answers in checks.js, and check the pages with NO_AI=1.
+
+Do not build the chip "Try something off-topic". Leave the README section "How this was built" exactly as it is.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.

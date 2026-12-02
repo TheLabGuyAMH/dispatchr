@@ -1,0 +1,15 @@
+Piece 14 of 17: the look.
+
+Read kit/1-rules.md and NOTES.md. Then read, in kit/6-owner-changes.md: the top of the file, "What does not change", section H and section D.
+
+Do what section H says first: read the two skills, and copy no code from anywhere.
+
+Build section D: give the whole app, the customer's inquiry form and the usage page a more tasteful, professional look, inside the limits section D sets. Work mostly in the stylesheet. Change as little script as you can. Keep the layout, the words on screen and the meaning of the colours.
+
+Do not build any movement in this piece; that is a later piece. Do not redraw the hand mark; that is a later piece too.
+
+Work in small steps and keep the app working after each one: the frame first, then tickets and piles, then the job panel and Settings, then the inquiry form and the usage page.
+
+In NOTES.md, under "Choices made", write three or four lines saying what direction you chose for the look and why.
+
+Finish the way kit/1-rules.md says: run your checks, update NOTES.md, commit.
