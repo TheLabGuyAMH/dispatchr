@@ -10,6 +10,7 @@ const hazard = require("./hazard");
 const linker = require("./linker");
 const plan = require("./plan");
 const usage = require("./usage");
+const ask = require("./ask");
 
 meta.loadEnv();
 
@@ -141,6 +142,7 @@ function stateJson() {
     whatMoved,
     settings: s.settings,
     usage: meta.totals(),
+    aiEnabled: ask.aiAvailable(),
     version: s.version,
   };
 }
@@ -204,6 +206,43 @@ function handleAnswer(req, res) {
   });
 }
 
+// POST /ask: one typed question to Greenhand. Browser never calls Meta.
+function handleAsk(req, res) {
+  let body = "";
+  req.on("data", (chunk) => {
+    body += chunk;
+    if (body.length > 100000) req.destroy();
+  });
+  req.on("end", async () => {
+    let data;
+    try {
+      data = JSON.parse(body || "{}");
+    } catch (e) {
+      sendText(res, 400, "Question must be sent as JSON.");
+      return;
+    }
+    const question = (typeof data.question === "string" ? data.question : "").trim();
+    if (!question) {
+      sendText(res, 400, "The question is empty.");
+      return;
+    }
+    if (question.length > 300) {
+      sendText(res, 400, "The question is longer than 300 characters.");
+      return;
+    }
+    if (!ask.aiAvailable()) {
+      sendText(res, 503, "Typed questions are off.");
+      return;
+    }
+    const r = await ask.askOne(question);
+    if (r.refused) {
+      sendText(res, 429, r.answer);
+      return;
+    }
+    sendJson(res, 200, { answer: r.answer, sources: r.sources });
+  });
+}
+
 function handleUsage(res) {
   const page = usage.pageHtml(meta.totals(), meta.todayCost(), store.getState().settings.dailyLimit, meta.readLog());
   res.writeHead(200, { "Content-Type": "text/html" });
@@ -244,6 +283,8 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(PUBLIC, "screens", screen[1] + ".js"), "text/javascript");
   } else if (req.method === "GET" && url.pathname === "/sample/messages.json") {
     sendFile(res, path.join(__dirname, "sample", "messages.json"), "application/json");
+  } else if (req.method === "POST" && url.pathname === "/ask") {
+    handleAsk(req, res);
   } else if (req.method === "POST" && url.pathname === "/incoming") {
     handleIncoming(req, res);
   } else if (req.method === "GET" && url.pathname === "/working") {

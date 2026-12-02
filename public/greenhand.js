@@ -313,6 +313,67 @@ window.Greenhand = (function () {
     return lines;
   }
 
+  var askRow = null;
+  var askInput = null;
+  var askBtn = null;
+  var noteOff = null;
+  var noteOn = null;
+
+  function askAnswer(answer, sources) {
+    var entry = h("div", "gh-entry gh-entry-in");
+    entry.appendChild(hand16());
+    var col = h("div", "gh-line-col");
+    col.appendChild(h("p", "gh-line", answer));
+    (sources || []).forEach(function (n) {
+      var b = h("button", "btn btn-light btn-small gh-open", "Message " + n + ": " + nameOf(latest || {}, n));
+      b.setAttribute("type", "button");
+      b.addEventListener("click", function () { openJobPanel(n); });
+      col.appendChild(b);
+    });
+    entry.appendChild(col);
+    record.appendChild(entry);
+    bump();
+    scrollEnd();
+    notice();
+  }
+
+  function sendAsk() {
+    if (!askInput || !askBtn || askBtn.disabled) return;
+    var q = askInput.value.trim();
+    if (!q) return;
+    askInput.value = "";
+    owner(q);
+    askBtn.disabled = true;
+    fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q }),
+    })
+      .then(function (resp) {
+        if (!resp.ok) {
+          return resp.text().then(function (t) {
+            askAnswer(t || "I could not answer that just now.", []);
+          });
+        }
+        return resp.json().then(function (d) {
+          askAnswer(d.answer, d.sources);
+        });
+      })
+      .catch(function () {
+        askAnswer("I could not answer that just now.", []);
+      })
+      .then(function () {
+        askBtn.disabled = false;
+      });
+  }
+
+  function applyAi(on) {
+    if (!askRow) return;
+    askRow.hidden = !on;
+    if (noteOff) noteOff.hidden = on;
+    if (noteOn) noteOn.hidden = !on;
+  }
+
   function build() {
     var body = document.getElementById("ghBody");
     record = h("div", "gh-record");
@@ -333,7 +394,25 @@ window.Greenhand = (function () {
     chips.appendChild(c1);
     chips.appendChild(c2);
     bottom.appendChild(chips);
-    bottom.appendChild(h("p", "gh-note", "Answers come straight from today's plan."));
+    askRow = h("div", "gh-ask");
+    askInput = h("input", "gh-ask-input");
+    askInput.setAttribute("type", "text");
+    askInput.setAttribute("placeholder", "Ask about today's jobs");
+    askInput.setAttribute("aria-label", "Ask about today's jobs");
+    askInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") sendAsk();
+    });
+    askBtn = h("button", "btn btn-dark btn-small", "Ask");
+    askBtn.setAttribute("type", "button");
+    askBtn.addEventListener("click", sendAsk);
+    askRow.appendChild(askInput);
+    askRow.appendChild(askBtn);
+    bottom.appendChild(askRow);
+    noteOn = h("p", "gh-note", "Typed questions are answered by the AI model from today's messages and plan. The two buttons above answer straight from the plan.");
+    noteOff = h("p", "gh-note", "Answers come straight from today's plan.");
+    bottom.appendChild(noteOn);
+    bottom.appendChild(noteOff);
+    applyAi(false);
     body.appendChild(record);
     body.appendChild(bottom);
   }
@@ -349,6 +428,7 @@ window.Greenhand = (function () {
   function update(state) {
     if (!record) build();
     if (!state) return;
+    applyAi(state.aiEnabled === true);
     if (!started) {
       started = true;
       openingLine(state);

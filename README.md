@@ -30,6 +30,7 @@ The `kit/` folder holds the owner's written instructions and design pictures tha
 - The app sends nothing by itself. The owner sends every reply.
 - The AI model reads messages, drafts replies and proposes links. Plain code makes the truck plan.
 - The gas and carbon monoxide wording is fixed text that the model does not write.
+- typed questions to Greenhand are answered by the AI model from the day's messages and plan, and an answer can be wrong; the two tap questions are answered by plain code.
 
 ## How this was built
 

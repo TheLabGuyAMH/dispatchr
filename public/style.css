@@ -237,6 +237,9 @@ body.gh-hidden .greenhand { width: 52px; }
 .gh-chip { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 13px; cursor: pointer; box-shadow: var(--shadow-sm); }
 .gh-chip:hover { background: var(--hand-mist); border-color: var(--hand); color: var(--hand); }
 .gh-note { font-size: 13px; color: var(--ink-2); margin: 0; }
+.gh-ask { display: flex; gap: 8px; margin-bottom: 10px; }
+.gh-ask-input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; height: 34px; }
+.gh-ask-input:focus { border-color: var(--hand); outline: 3px solid var(--hand-soft); outline-offset: 0; }
 .shop { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .pile-need { background: var(--hand-soft); border: 2px solid var(--hand); }
 @media (max-width: 1400px) {

@@ -213,4 +213,32 @@ function mkJob(n, urgency, name, kind, language) {
   console.log("  during=" + JSON.stringify(during));
 }
 
+// Typed questions (section G point 12 + 15). Made-up model answers
+// below are test inputs handed to the checking code, not faked results.
+{
+  const ask = require("./ask");
+  const msgs = [
+    { number: 1, text: "My pipe burst, call me 361-555-0100.", phone: "361-555-0100" },
+    { number: 2, text: "The water heater leaks in the garage.", phone: "" },
+  ];
+  const off = ask.checkAnswer({ onTopic: false, answer: "Anything.", sources: [1] }, msgs);
+  check("ask: off-topic answer is replaced with the fixed line only", off.answer === ask.OFF_TOPIC && off.sources.length === 0);
+  console.log("  off-topic answer=" + off.answer);
+  const drops = ask.checkAnswer({ onTopic: true, answer: "Two jobs today.", sources: [1, 99, 1] }, msgs);
+  check("ask: message numbers that are not real are dropped", drops.answer === "Two jobs today." && drops.sources.length === 1 && drops.sources[0] === 1);
+  console.log("  sources=" + JSON.stringify(drops.sources));
+  const badPhone = ask.checkAnswer({ onTopic: true, answer: "Call 999-555-0199 for help.", sources: [1] }, msgs);
+  check("ask: an answer holding a phone number in no message is hidden", badPhone.answer === ask.UNCHECKED_PHONE && badPhone.sources.length === 0);
+  const goodPhone = ask.checkAnswer({ onTopic: true, answer: "Call 361-555-0100 for help.", sources: [1] }, msgs);
+  check("ask: an answer holding a phone number in a message is shown", goodPhone.answer === "Call 361-555-0100 for help.");
+  const long = ask.checkAnswer({ onTopic: true, answer: "x".repeat(700), sources: [] }, msgs);
+  check("ask: the answer is cut at 600 characters", long.answer.length === 600);
+  const notJson = ask.checkAnswer(null, msgs);
+  check("ask: a missing answer falls back to the fixed line", notJson.answer === ask.OFF_TOPIC);
+  process.env.NO_AI = "1";
+  check("ask: with NO_AI=1 the server refuses without calling", ask.aiAvailable() === false);
+  console.log("  with NO_AI=1 aiAvailable=" + ask.aiAvailable());
+  delete process.env.NO_AI;
+}
+
 process.exitCode = failed ? 1 : 0;
